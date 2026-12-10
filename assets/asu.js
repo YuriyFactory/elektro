@@ -111,5 +111,6 @@
     note.textContent = "Автомат " + qBreaker + " на схеме АСУ не найден.";
   }
   const on = list.querySelector(".is-on") || list.querySelector(".is-room") || document.querySelector(".chan.is-on");
-  if (on) requestAnimationFrame(() => on.scrollIntoView({ block: "center" }));
+  // прокрутка к выбранному — теперь делает фасад щита (cabinet.js)
+  void on;
 })();

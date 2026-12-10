@@ -103,7 +103,8 @@
   peHost.appendChild(spare);
 
   const on = list.querySelector(".is-on") || list.querySelector(".is-room");
-  if (on) on.scrollIntoView({ block: "center" });
+  // прокрутка к выбранному — теперь делает фасад щита (cabinet.js)
+  void on;
 
   if (active && !ui.breakerById(active)) {
     note.hidden = false;
