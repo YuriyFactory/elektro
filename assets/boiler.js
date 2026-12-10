@@ -14,17 +14,24 @@
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function mix(c1, c2, t) { return "rgb(" + [0, 1, 2].map(function (i) { return Math.round(lerp(c1[i], c2[i], t)); }).join(",") + ")"; }
-  function tempColor(T) {
-    var a = [59, 130, 246], b = [245, 158, 11], c = [220, 38, 38];
-    return T < 50 ? mix(a, b, clamp((T - 15) / 35, 0, 1)) : mix(b, c, clamp((T - 50) / 30, 0, 1));
+  var TSTOPS = [[10, [45, 123, 255]], [35, [138, 79, 230]], [58, [229, 57, 53]], [80, [156, 13, 23]]];
+  function tempRGB(T) {
+    if (T <= TSTOPS[0][0]) return TSTOPS[0][1];
+    for (var i = 1; i < TSTOPS.length; i++) {
+      if (T <= TSTOPS[i][0]) { var a = TSTOPS[i - 1], b = TSTOPS[i], t = (T - a[0]) / (b[0] - a[0]); return [0, 1, 2].map(function (k) { return lerp(a[1][k], b[1][k], t); }); }
+    }
+    return TSTOPS[TSTOPS.length - 1][1];
   }
+  function tempColor(T) { var c = tempRGB(T); return "rgb(" + c.map(Math.round).join(",") + ")"; }
 
   /* ---------------- состояние ---------------- */
   var S = {
     mode: "normal", step: 0, playing: false, finished: false, dwell: 0,
     leak: false, leakSensor: 8, drawUser: false, drawAuto: false, speed: 1,
-    T: 20, v: [1, 1, 1, 0, 0, 0], pump: false, heating: false, cut: false, resumeAfterLeak: false
+    T: 20, Tb: 20, v: [1, 1, 1, 0, 0, 0], pump: false, pumpW: 0, pumpAng: 0, heating: false, cut: false, resumeAfterLeak: false, hold: 0,
+    seg: { cityIn: 60, hot: 60, loops: 46, ret: 32 }
   };
+  var VDUR = [6, 5.5, 6.5, 6, 5.5, 6.5];   // время хода кранов, с
   var STEPS = [
     "Краны №2, №3 закрываются",
     "Краны №4, №5, №6 открываются",
@@ -45,26 +52,27 @@
   function op(i) { return S.v[i] > 0.5; }
 
   function goStep(n, snap) {
-    S.step = n; S.dwell = 0; S.finished = false;
+    S.step = n; S.dwell = 0; S.hold = 0; S.finished = false;
     S.mode = n > 0 ? "summer" : "normal";
     S.drawAuto = n === 6;
     if (n === 5 && S.T < 60) S.T = 60;
     if (n < 3) { S.cut = false; }
     if (snap) { var t = targets(); for (var i = 0; i < 6; i++) S.v[i] = t[i]; }
-    if (n >= 5 && snap) S.pump = true;
+    if (n >= 5 && snap) { S.pump = true; S.pumpW = 1; }
   }
   function sim(dt) {
     var tg = targets(), i;
-    for (i = 0; i < 6; i++) S.v[i] += clamp(tg[i] - S.v[i], -dt / 1.5, dt / 1.5);
+    for (i = 0; i < 6; i++) S.v[i] += clamp(tg[i] - S.v[i], -dt / VDUR[i], dt / VDUR[i]);
     var sum = !isNormal();
     // шаги
     if (S.playing && !S.leak && sum) {
       S.dwell += dt;
-      if (S.step === 1 && S.dwell > 2.2) goStep(2);
-      else if (S.step === 2 && S.dwell > 2.2) goStep(3);
+      var holdOk = function (c) { if (c) S.hold += dt; else S.hold = 0; return S.hold > 0.6; };
+      if (S.step === 1 && holdOk(S.v[1] < 0.02 && S.v[2] < 0.02)) goStep(2);
+      else if (S.step === 2 && holdOk(S.v[3] > 0.98 && S.v[4] > 0.98 && S.v[5] > 0.98)) goStep(3);
       else if (S.step === 3 && S.dwell > 1.8) goStep(4);
       else if (S.step === 4 && S.pump) goStep(5);
-      else if (S.step === 5 && S.dwell > 4) goStep(6);
+      else if (S.step === 5 && S.dwell > 5) goStep(6);
       else if (S.step === 6 && S.T <= 30 && !S.pump && S.dwell > 0.5) { S.drawAuto = false; S.playing = false; S.finished = true; }
     }
     // нагрев и термостат 80 °C
@@ -81,19 +89,52 @@
     if (S.pump) d -= 1.2;
     if (draw() && op(0) && op(3) && op(4)) d -= 9;
     if (!S.heating && S.T > 20) d -= isNormal() ? 2 : 0.5;
-    S.T = clamp(S.T + d * dt, 15, 80);
+    S.T = clamp(S.T + d * dt, 10, 80);
+    // крыльчатка и температуры участков
+    S.pumpW += clamp((S.pump ? 1 : 0) - S.pumpW, -dt / 1.8, dt / 1.8);
+    S.pumpAng += S.pumpW * 12 * dt;
+    var f = flows();
+    var relax = function (cur, tgt, rate) { return cur + (tgt - cur) * Math.min(1, rate * dt); };
+    S.Tb = relax(S.Tb, S.T, 0.25);
+    if (f.coldBoil > 0.02) S.Tb = relax(S.Tb, 12, 0.6 * f.coldBoil);
+    S.Tb = Math.min(S.Tb, S.T);
+    S.seg.cityIn = relax(S.seg.cityIn, isNormal() ? 60 : 15, 1.2);
+    var tot = f.cF + f.bOut;
+    if (tot > 0.02) S.seg.hot = relax(S.seg.hot, (f.cF * S.seg.cityIn + f.bOut * S.T) / tot, 2.5 * Math.min(1, tot));
+    else S.seg.hot = relax(S.seg.hot, 18, 0.01);
+    var lf = f.cF + f.bF;
+    if (lf > 0.02) { S.seg.loops = relax(S.seg.loops, Math.max(12, S.seg.hot - 14), 1.4 * Math.min(1, lf)); S.seg.ret = relax(S.seg.ret, Math.max(12, S.seg.loops - 14), 1.4 * Math.min(1, lf)); }
+    else { S.seg.loops = relax(S.seg.loops, 18, 0.01); S.seg.ret = relax(S.seg.ret, 18, 0.01); }
+  }
+  // интенсивность течения по участкам, 0…1
+  function flows() {
+    var cF = S.v[1] * S.v[2];
+    var bF = S.pumpW * Math.min(S.v[4], S.v[5]);
+    var dr = draw() ? 1 : 0;
+    var coldDraw = dr * S.v[0], coldBoil = dr * S.v[0] * S.v[3];
+    var bOut = Math.max(bF, dr * S.v[0] * S.v[3] * S.v[4]);
+    return { cF: cF, bF: bF, bOut: bOut, coldDraw: coldDraw, coldBoil: coldBoil, fixHot: dr * Math.max(cF, bOut), fixCold: coldDraw };
   }
 
   /* ---------------- описания ---------------- */
   var PEND = '<span class="tag-pending small">уточняется</span>';
   var VROLE = {
-    1: "ввод воды в квартиру (предположительно)",
-    2: "ГВС от города, подача (предположительно)",
-    3: "ГВС от города, циркуляция (предположительно)",
-    4: "холодная вода в бойлер (предположительно)",
-    5: "горячая вода из бойлера в контуры (предположительно)",
-    6: "возврат циркуляции в бойлер (предположительно)"
+    1: "ввод холодной воды (ХВС) в узел",
+    2: "ГВС от города, подача",
+    3: "ГВС от города, циркуляция",
+    4: "холодная вода в бойлер",
+    5: "горячая вода из бойлера",
+    6: "возврат циркуляции в бойлер"
   };
+  var VPHOTO = {
+    1: "правый из трёх верхних приводов (стояк ХВС, ручка в жёлтой ткани, манометр под приводом)",
+    2: "средний из трёх верхних приводов (стояк ГВС, чёрная ручка с манометром)",
+    3: "левый из трёх верхних приводов (стояк ОБРАТКИ, красная ручка)",
+    4: "привод у серого бачка в центре",
+    5: "левый нижний привод у латунной гребёнки",
+    6: "левый привод у циркуляционного насоса"
+  };
+
   var VMODE = {
     1: ["открыт", "открыт", "закрывается"],
     2: ["открыт", "закрыт (шаг 1)", "в «Норме» закрывается, в «Лете» уже закрыт"],
@@ -109,6 +150,11 @@
     o = o || {};
     return { title: title, type: type, desc: desc, rows: rows || [], notes: o.notes || [], links: o.links || [], lines: o.lines || [], act: o.act || "" };
   }
+  var SENS = [null,
+    "Санузел Евы", "Санузел Евы", "Санузел Богдана", "Санузел Богдана", "Гостевой санузел",
+    "Гостевой санузел", "Санузел родителей", "Санузел родителей", "Санузел родителей", "Кухня, под раковиной",
+    "Постирочная", "Постирочная", "Под гребёнкой (подача)", "Под гребёнкой (обратка)"];
+  var SENSSHORT = [null, "Сан. Евы", "Сан. Евы", "Сан. Богдана", "Сан. Богдана", "Гостевой", "Гостевой", "Сан. родит.", "Сан. родит.", "Сан. родит.", "Кухня", "Постирочная", "Постирочная", "Гребёнка", "Гребёнка"];
   var sensorRow = function (n) { return n <= 5 ? 1 : n <= 10 ? 2 : 3; };
 
   function info(id) {
@@ -117,11 +163,11 @@
       var n = +id.slice(2), r = sensorRow(n);
       var alarm = S.leak && S.leakSensor === n;
       return mk("Датчик протечки SW005", "№" + n + " из 14 · линия " + r + " из 3",
-        "Датчик воды на полу. Датчики соединены цепочками по пять, пять и четыре штуки, три цепочки заходят в контроллер WB-MWAC. Сработал любой — контроллер даёт команду перекрыть краны.",
-        [row("Состояние", alarm ? "<b style=\"color:#c5362b\">ПРОТЕЧКА</b>" : "норма, сухо"),
-         row("Линия", "цепочка " + r + " → вход WB-MWAC " + PEND),
-         row("Расположение", "помещение " + PEND)],
-        { notes: ["Номер №1–14 введён на этой странице для удобства; на чертеже все датчики подписаны одинаково."],
+        "Датчик воды на полу (место: " + SENS[n] + "). Датчики соединены цепочками по пять, пять и четыре штуки, три цепочки заходят в контроллер WB-MWAC. Сработал любой — контроллер даёт команду перекрыть краны.",
+        [row("Расположение", "<b>" + SENS[n] + "</b>"),
+         row("Состояние", alarm ? "<b style=\"color:#c5362b\">ПРОТЕЧКА</b>" : "норма, сухо"),
+         row("Линия", "цепочка " + r + " → вход WB-MWAC " + PEND)],
+        { notes: ["Датчики стоят во всех санузлах, на кухне под раковиной, в постирочной и под гребёнками. Точное число по помещениям и принадлежность к цепочкам — уточняется; номер №1–14 введён на этой странице."],
           act: alarm ? '<button type="button" class="bl-btn" data-act="leak-off">Сбросить протечку</button>' : '<button type="button" class="bl-btn bl-alarm" data-act="leak:' + n + '">Сработал этот датчик</button>' });
     }
     if (/^c[1-6]$/.test(id)) {
@@ -139,8 +185,9 @@
         "Кран с электроприводом на 12 В. Роль в гидравлике: " + VROLE[q] + ".",
         [row("Сейчас", vstate(i) + (S.leak ? " · протечка" : "")),
          row("Режим «Норма»", md[0]), row("Режим «Лето»", md[1]), row("При протечке", md[2]),
+         row("Привод на фото", esc(VPHOTO[q]) + (q <= 3 ? "" : " " + PEND)),
          row("Управление", "реле K" + q + " WB-MR6C v.2 №1 → контактор ESB20-11N-06 №" + q + " " + PEND)],
-        { notes: ["На чертеже подписано только «Задвижка №" + q + "»; назначение на гидравлической схеме выведено из описания логики, уточняется."] });
+        { notes: ["Роль крана подтверждена владельцем. " + (q <= 3 ? "Три верхних привода подписаны владельцем по фото (слева ОБРАТКА, в центре ГВС, справа ХВС). Порядок K1–K6 — уточняется." : "Какой именно привод Neptun на фото соответствует крану №" + q + ", а также порядок K1–K6, — уточняется.") + " Ход крана в анимации ≈ 6 с."] });
     }
     switch (id) {
       case "QF": return mk("QF", "S201 S10", "Автоматический выключатель (ABB S201). Питает блок питания HDR30-12 и модули Wiren Board этой схемы.",
@@ -159,8 +206,9 @@
         { notes: ["На схеме показаны условно каналы 1 и 2."] });
       case "DS": return mk("DS201 C16 AC30", "дифференциальный автомат", "Защита цепи «Розетка на бойлер» и «Насос №7». Через него идёт 220 В на второй модуль WB-MR6C v.2.",
         [row("Характеристики", "C16, тип AC, 30 мА (по обозначению)"), row("Состояние", "включён")], { notes: ["Откуда питание — уточняется."] });
-      case "socket": return mk("Розетка на бойлер", "управляемая розетка 220 В", "Через неё бойлер №8 получает питание. Включение розетки = нагрев бойлера.",
-        [row("Состояние", heaterCmd() ? "включена" : "выключена"), row("ТЭН бойлера", S.heating ? "греет" : heaterCmd() ? "отключён регулятором при 80 °C" : "без питания"), row("При протечке", "питание 220 В выключается")]);
+      case "socket": return mk("Розетка на бойлер", "управляемая розетка 220 В, модель уточняется", "Через неё бойлер №8 получает питание: включение розетки = нагрев бойлера.",
+        [row("Питание", heaterCmd() ? "подано (реле включено)" : "снято"), row("ТЭН бойлера", S.heating ? "греет" : heaterCmd() ? "отключён регулятором при 80 °C" : "без питания"), row("При протечке", "питание 220 В выключается"), row("Модель", PEND), row("Управление", "WB-MR6C v.2 №2, канал " + PEND)],
+        { notes: ["Светящаяся точка на розетке — условная визуализация «питание подано», не реальный индикатор."] });
       case "pump": return mk("Насос №7", "циркуляционный насос", "Гонит нагретую воду из бойлера по контурам санузлов. Включается при 60 °C в бойлере, выключается при 30 °C.",
         [row("Состояние", S.pump ? "работает" : "выключен"), row("Включение", "T ≥ 60 °C (датчик NTC), краны №4–6 открыты"), row("Выключение", "T ≤ 30 °C, режим «Норма» или протечка"), row("Управление", "WB-MR6C v.2 №2, канал " + PEND)]);
       case "M1W2": return mk("WB-M1W2", "Temperature Measurement Module", "Модуль измерения температуры. Передаёт температуру воды в бойлере по RS-485.",
@@ -169,10 +217,15 @@
         [row("Показание", Math.round(S.T) + " °C"), row("Пороги", "60 °C — насос вкл; 30 °C — насос выкл")]);
       case "boiler": return mk("Бойлер №8", "накопительный водонагреватель", "Греет воду летом, когда нет горячей воды от города. Регулятор температуры — в нижней части бойлера.",
         [row("Температура", Math.round(S.T) + " °C"), row("Питание 220 В", heaterCmd() ? "через розетку" : "выключено"), row("ТЭН", S.heating ? "греет" : heaterCmd() ? "отключён регулятором" : "выкл"), row("Установка", "80 °C (регулятор внизу)"), row("Объём", PEND)]);
-      case "loops": return mk("Контуры санузлов", "циркуляционные контуры ГВС", "Горячая вода идёт по контурам санузлов (на схеме условно три). Летом их питает бойлер через насос №7, зимой — городское ГВС.",
+      case "loops": return mk("Контуры санузлов и гребёнки", "нержавеющие гребёнки подачи и обратки", "Справа на фото — гребёнка подачи и гребёнка обратки, от них чёрные изолированные трубы к санузлам. Горячая вода идёт по контурам санузлов (на схеме условно три). Летом их питает бойлер через насос №7, зимой — городское ГВС.",
         [row("Сейчас", (S.pump && op(4) && op(5)) ? "циркуляция от бойлера" : (isNormal() && !S.leak && op(1) && op(2)) ? "циркуляция городского ГВС" : "циркуляции нет"), row("Количество контуров", PEND)]);
       case "city": return mk("ГВС от города", "подача и циркуляция", "В режиме «Норма» горячая вода идёт от города через краны №2 и №3. Летом города нет, и краны №2, №3 закрываются.",
         [row("Сейчас", isNormal() ? "горячая вода есть" : "горячей воды нет (лето)")]);
+      case "exp": return mk("Расширительный бак", "белый мембранный бак", "Гасит скачки давления при нагреве воды в бойлере.", [row("Подключение", PEND)]);
+      case "flt": return mk("Фильтр и редуктор давления", "серые корпуса с манометрами", "На стояках холодной и горячей воды под приводами. В схеме переключения участвуют как часть линий кранов №1 и №2.", [row("Точное назначение", PEND)]);
+      case "manC": return mk("Латунная гребёнка (холодная)", "распределительный коллектор, белые рукоятки", "Раздаёт холодную воду по помещениям; чёрные трубы в изоляции уходят вниз.", [row("Сейчас", flows().fixCold > 0.05 ? "идёт водоразбор" : "воды не движется")]);
+      case "manH": return mk("Латунная гребёнка (горячая)", "распределительный коллектор, красные рукоятки", "Раздаёт горячую воду по помещениям.", [row("Температура", Math.round(S.seg.hot) + " °C"), row("Сейчас", flows().fixHot > 0.05 ? "идёт водоразбор" : "вода не движется")]);
+      case "xa1": case "xa2": return mk("Привод Neptun на гребёнке", "жёлтый привод крана", "Два привода на стояках нержавеющей гребёнки справа. В схему переключения на бойлер (краны №1–6) не входят.", [row("Назначение", PEND)], { notes: ["На фото узла таких приводов восемь; в этой схеме шесть. Остальные два — другие контуры, уточняется."] });
       case "cold": return mk("Холодная вода", "ввод", "Холодная вода через кран №1; из неё же набирается бойлер (кран №4).", [row("Кран №1", vstate(0))]);
     }
     return mk(id, "", "", []);
@@ -183,7 +236,7 @@
   var EL = {};            // id -> [элементы]
   var pipes = [];         // {fill, flows:[{el,on()}], st()}
   var wires = [];         // {el, on()}
-  var vglyph = [], pumpG, boilerWater, boilerTxt, boilerCoil, hLeak, vBadges = [], leds = {}, wins = [], sensG = [], sensBox = [];
+  var bGradTop, bGradBot, vglyph = [], pumpG, boilerWater, boilerTxt, boilerCoil, hLeak, vBadges = [], leds = {}, wins = [], sensG = [], sensBox = [];
   var rafId = 0;
 
   function el(parent, id, attrs, label) {
@@ -202,43 +255,37 @@
     E("rect", { "class": "bl-frame", x: 4, y: 4, width: 992, height: 472 }, svg);
     E("text", { x: 16, y: 26, "class": "ht b" }, svg, "Принципиальная гидравлическая схема (составлена по описанию, не по чертежу трубопроводов)");
     var layer = E("g", null, svg);
-    var COLD = "#3b82f6", CITY = "#f59e0b", DRY = "#cfc9b6";
-    function pipe(d, st, flows) {
+    function pipe(d, temp, flows) {
       E("path", { "class": "hp-base", d: d }, layer);
       var f = E("path", { "class": "hp-fill", d: d }, layer);
+      E("path", { "class": "hp-shine", d: d }, layer);
       var fl = (flows || []).map(function (fd) { return { el: E("path", { "class": "hp-flow", d: fd[0] }, layer), on: fd[1] }; });
-      pipes.push({ fill: f, st: st, flows: fl });
+      pipes.push({ fill: f, st: function () { return { c: tempColor(temp()), o: 0.92 }; }, flows: fl });
     }
-    function bColor() { return tempColor(S.T); }
-    var normal = function () { return isNormal(); };
-    var cityFlow = function () { return normal() && !S.leak && op(1) && op(2); };
-    var boilFlow = function () { return S.pump && op(4) && op(5); };
-    var anyFlow = function () { return cityFlow() || boilFlow(); };
-    var jvP = function () { return (normal() && op(1)) || (!normal() && op(4)); };
-    var jvColor = function () { return normal() ? CITY : bColor(); };
-    var dry = function (p, c) { return { c: p ? c : DRY, o: p ? 1 : 0.85 }; };
+    var F = flows;
+    var tCold = function () { return 12; }, tCity = function () { return S.seg.cityIn; }, tHot = function () { return S.seg.hot; }, tRet = function () { return S.seg.ret; }, tTop = function () { return S.T; }, tLoops = function () { return S.seg.loops; };
+    var cs = function () { return F().cF; }, tot = function () { return Math.min(1, F().cF + F().bOut); }, lp = function () { return Math.min(1, F().cF + F().bF); };
     // холодная
-    pipe("M20,430 H190", function () { return dry(true, COLD); });
-    pipe("M190,430 H835 V410", function () { return dry(op(0), COLD); }, [["M190,430 H835 V410", function () { return op(0) && draw(); }]]);
-    pipe("M835,410 V370", function () { return dry(op(0) && op(3), COLD); }, [["M835,410 V370", function () { return op(0) && op(3) && draw(); }]]);
-    pipe("M450,430 V462", function () { return dry(op(0), COLD); }, [["M450,430 V462", function () { return op(0) && draw(); }]]);
+    pipe("M20,430 H190", tCold, [["M20,430 H190", function () { return F().coldDraw; }]]);
+    pipe("M190,430 H835 V410", tCold, [["M190,430 H835 V410", function () { return F().coldDraw; }]]);
+    pipe("M835,410 V370", tCold, [["M835,410 V370", function () { return F().coldBoil; }]]);
+    pipe("M450,430 V462", tCold, [["M450,430 V462", function () { return F().coldDraw; }]]);
     // городское ГВС
-    pipe("M20,70 H190", function () { return dry(normal(), CITY); });
-    pipe("M190,70 H420", function () { return dry(normal() && op(1), CITY); }, [["M190,70 H420", cityFlow]]);
+    pipe("M20,70 H190", tCity, [["M20,70 H190", cs]]);
+    pipe("M190,70 H420", tHot, [["M190,70 H420", cs]]);
     // бойлер -> J
-    pipe("M835,110 V70 H740", function () { return { c: bColor(), o: 0.9 }; });
-    pipe("M740,70 H420", function () { return dry(op(4), bColor()); }, [["M740,70 H420", boilFlow]]);
+    pipe("M835,110 V70 H740", tTop, [["M835,110 V70 H740", function () { return F().bOut; }]]);
+    pipe("M740,70 H420", tHot, [["M740,70 H420", function () { return F().bOut; }]]);
     // коллектор
-    pipe("M420,70 V150", function () { return dry(jvP(), jvColor()); }, [["M420,70 V150", anyFlow]]);
-    pipe("M300,150 H620", function () { return dry(jvP(), jvColor()); }, [["M420,150 H300", anyFlow], ["M420,150 H620", anyFlow]]);
+    pipe("M420,70 V150", tHot, [["M420,70 V150", tot]]);
+    pipe("M300,150 H620", tHot, [["M420,150 H300", tot], ["M420,150 H620", tot]]);
     [330, 460, 590].forEach(function (x) {
       var d = "M" + x + ",150 V186 H" + (x - 22) + " V202 H" + (x + 22) + " V218 H" + (x - 22) + " V234 H" + (x + 22) + " V250 H" + (x - 22) + " V266 H" + x + " V330";
-      pipe(d, function () { return dry(jvP(), jvColor()); }, [[d, anyFlow]]);
+      pipe(d, tLoops, [[d, lp]]);
     });
-    pipe("M300,330 H620", function () { return dry(jvP(), jvColor()); },
-      [["M620,330 H300", cityFlow], ["M300,330 H620", boilFlow]]);
-    pipe("M300,330 H20", function () { return dry(jvP() && op(2), CITY); }, [["M300,330 H20", cityFlow]]);
-    pipe("M620,330 H780", function () { return dry(jvP() && !normal(), bColor()); }, [["M620,330 H780", boilFlow]]);
+    pipe("M300,330 H620", tRet, [["M620,330 H300", cs], ["M300,330 H620", function () { return F().bF; }]]);
+    pipe("M300,330 H20", tRet, [["M300,330 H20", cs]]);
+    pipe("M620,330 H780", tRet, [["M620,330 H780", function () { return F().bF; }]]);
 
     // контуры санузлов
     var lg = el(svg, "loops", null, "Контуры санузлов");
@@ -287,7 +334,7 @@
     pumpG.setAttribute("transform", "translate(680,330)");
     hit(pumpG, -26, -30, 52, 62, 8);
     var pc = E("circle", { r: 18, fill: "#fff", stroke: "#222", "stroke-width": 1.6 }, pumpG);
-    var imp = E("g", { "class": "spin off" }, pumpG);
+    var imp = E("g", null, pumpG);
     [0, 120, 240].forEach(function (a) { E("path", { d: "M0,0 L0,-13 L5,-7 Z", fill: "#444", transform: "rotate(" + a + ")" }, imp); });
     E("text", { y: 32, "text-anchor": "middle", "class": "ht b" }, pumpG, "Насос №7");
     pumpG._c = pc; pumpG._imp = imp;
@@ -296,9 +343,10 @@
     var bg = el(svg, "boiler", null, "Бойлер №8");
     hit(bg, 774, 104, 124, 272, 22);
     var defs = E("defs", null, bg);
+    var gr = E("linearGradient", { id: "bl-grad", x1: 0, y1: 0, x2: 0, y2: 1 }, defs); bGradTop = E("stop", { offset: "0%", "stop-color": "#3b82f6" }, gr); bGradBot = E("stop", { offset: "100%", "stop-color": "#3b82f6" }, gr);
     var cp = E("clipPath", { id: "bl-clip" }, defs); E("rect", { x: 780, y: 110, width: 110, height: 260, rx: 18 }, cp);
     E("rect", { x: 780, y: 110, width: 110, height: 260, rx: 18, fill: "#fff", stroke: "#222", "stroke-width": 2 }, bg);
-    boilerWater = E("rect", { x: 780, y: 110, width: 110, height: 260, "clip-path": "url(#bl-clip)", fill: "#3b82f6", opacity: 0.85 }, bg);
+    boilerWater = E("rect", { x: 780, y: 110, width: 110, height: 260, "clip-path": "url(#bl-clip)", fill: "url(#bl-grad)", opacity: 0.88 }, bg);
     E("rect", { x: 780, y: 110, width: 110, height: 260, rx: 18, fill: "none", stroke: "#222", "stroke-width": 2 }, bg);
     boilerCoil = E("path", { d: "M796,336 H874 M874,336 V326 H796 V316 H874", fill: "none", stroke: "#8a8a8a", "stroke-width": 3.5, "stroke-linecap": "round" }, bg);
     E("text", { x: 835, y: 134, "text-anchor": "middle", "class": "ht b", style: "fill:#fff;paint-order:stroke;stroke:#333;stroke-width:3px" }, bg, "Бойлер №8");
@@ -311,12 +359,19 @@
 
     // розетка
     var sg = el(svg, "socket", null, "Розетка на бойлер");
-    hit(sg, 908, 186, 84, 60, 6);
-    var cable = E("path", { d: "M908,216 H890", stroke: "#8a8a8a", "stroke-width": 3, "stroke-dasharray": "4 3" }, sg);
-    var sb = E("rect", { x: 912, y: 192, width: 76, height: 48, rx: 6, fill: "#fff", stroke: "#222", "stroke-width": 1.4 }, sg);
-    var sd = E("circle", { cx: 924, cy: 206, r: 5, fill: "#c5362b" }, sg);
-    E("text", { x: 934, y: 210, "class": "ht b" }, sg, "220 В");
-    E("text", { x: 950, y: 226, "text-anchor": "middle", "class": "ht small" }, sg, "розетка на бойлер");
+    hit(sg, 908, 180, 90, 100, 6);
+    var cable = E("path", { d: "M924,215 H890", stroke: "#8a8a8a", "stroke-width": 3, "stroke-dasharray": "4 3" }, sg);
+    E("rect", { x: 924, y: 190, width: 52, height: 52, rx: 5, fill: "#f7f6f0", stroke: "#9a968a", "stroke-width": 1.2 }, sg);
+    E("circle", { cx: 950, cy: 216, r: 18, fill: "#fff", stroke: "#b9b5a8", "stroke-width": 1 }, sg);
+    E("circle", { cx: 943, cy: 216, r: 2.6, fill: "#333" }, sg); E("circle", { cx: 957, cy: 216, r: 2.6, fill: "#333" }, sg);
+    E("rect", { x: 947, y: 196, width: 6, height: 3, fill: "#999" }, sg); E("rect", { x: 947, y: 233, width: 6, height: 3, fill: "#999" }, sg);
+    var gdefs = E("defs", null, sg), rg = E("radialGradient", { id: "bl-led" }, gdefs);
+    E("stop", { offset: "0%", "stop-color": "#ffd27a", "stop-opacity": 0.95 }, rg); E("stop", { offset: "100%", "stop-color": "#ffd27a", "stop-opacity": 0 }, rg);
+    var sglow = E("circle", { cx: 970, cy: 237, r: 13, fill: "url(#bl-led)", opacity: 0 }, sg);
+    var sd = E("circle", { cx: 970, cy: 237, r: 2.4, fill: "#b8b0a0" }, sg);
+    E("text", { x: 950, y: 258, "text-anchor": "middle", "class": "ht b" }, sg, "220 В");
+    E("text", { x: 950, y: 270, "text-anchor": "middle", "class": "ht small" }, sg, "розетка на бойлер");
+    sg._glow = sglow;
     sg._cable = cable; sg._dot = sd;
 
     // шкала порогов
@@ -350,10 +405,11 @@
       for (var c = r === 2 ? 1 : 0; c < 5; c++) {
         n++;
         var x = cols[c], g = el(dl, "sw" + n, null, "Датчик протечки SW005 №" + n);
-        hit(g, x - 2, y - 2, 74, 56, 4);
+        hit(g, x - 2, y - 2, 74, 68, 4);
         var box = E("rect", { "class": "bw-box", x: x, y: y, width: 70, height: 52 }, g);
         T(g, x + 6, y + 17, "Датчик", 13); T(g, x + 6, y + 31, "протечки", 13); T(g, x + 6, y + 45, "SW005", 13);
         T(g, x + 66, y + 10, "№" + n, 8, { a: "end", fill: "#888" });
+        T(g, x + 35, y + 62, SENSSHORT[n], 8.5, { a: "middle", fill: "#555" });
         sensG[n] = g; sensBox[n] = box;
         if (c < 4) wire("M" + (x + 70) + "," + (y + 26) + " H" + (cols[c + 1]), "sig", function () { return false; }, { col: "#444" });
       }
@@ -530,21 +586,21 @@
     // трубы
     pipes.forEach(function (pp) {
       var s = pp.st(); pp.fill.setAttribute("stroke", s.c); pp.fill.setAttribute("opacity", s.o);
-      pp.flows.forEach(function (f) { f.el.classList.toggle("on", !!f.on()); f.el.setAttribute("stroke", "rgba(255,255,255,.95)"); });
+      pp.flows.forEach(function (f) { f.el.style.opacity = Math.min(1, f.on() * 1.3).toFixed(2); });
     });
     // бойлер
     var bc = tempColor(S.T);
-    boilerWater.setAttribute("fill", bc);
+    bGradTop.setAttribute("stop-color", bc); bGradBot.setAttribute("stop-color", tempColor(S.Tb));
     boilerTxt.textContent = Math.round(S.T) + " °C";
     boilerCoil.setAttribute("stroke", S.heating ? "#ff3b1f" : heaterCmd() ? "#e0a030" : "#8a8a8a");
     boilerCoil.style.filter = S.heating ? "drop-shadow(0 0 4px #ff3b1f)" : "none";
     // насос
-    pumpG._c.setAttribute("fill", S.pump ? "#c9f2d3" : "#fff");
-    pumpG._c.setAttribute("stroke", S.pump ? "#1d7a3a" : "#222");
-    pumpG._imp.classList.toggle("off", !S.pump);
+    pumpG._c.setAttribute("fill", S.pumpW > 0.05 ? "#c9f2d3" : "#fff");
+    pumpG._c.setAttribute("stroke", S.pumpW > 0.05 ? "#1d7a3a" : "#222");
+    pumpG._imp.setAttribute("transform", "rotate(" + ((S.pumpAng * 57.3) % 360).toFixed(1) + ")");
     // розетка (гидравлика)
     var sg = EL.socket[0];
-    sg._dot.setAttribute("fill", heaterCmd() ? "#2fa84f" : "#c5362b");
+    sg._dot.setAttribute("fill", heaterCmd() ? "#ffe9a8" : "#b8b0a0"); sg._glow.setAttribute("opacity", heaterCmd() ? (0.75 + 0.25 * Math.sin(performance.now() / 500)).toFixed(2) : 0);
     sg._cable.setAttribute("stroke", S.heating ? "#ff7a00" : heaterCmd() ? "#e0a030" : "#8a8a8a");
     hLeak.setAttribute("opacity", S.leak ? 1 : 0);
     // электрические провода
@@ -595,7 +651,7 @@
 
   /* ---------------- карточка ---------------- */
   var infoBox = $("#bl-info"), infoBody = $("#bl-info-body");
-  var selId = null, pinned = false;
+  var selId = null, pinned = false, hooks = { select: [], frame: [], view: [], reset: [] };
   function infoHTML(id) {
     var d = info(id);
     var h = '<div class="cab-id">' + esc(d.title) + "</div>";
@@ -614,10 +670,10 @@
   }
   function select(id, pin) {
     Object.keys(EL).forEach(function (k) { EL[k].forEach(function (g) { g.classList.toggle("sel", k === id); }); });
-    selId = id; pinned = !!pin; infoBody._h = null; updateInfo();
+    selId = id; pinned = !!pin; infoBody._h = null; updateInfo(); hooks.select.forEach(function (f) { f(id); });
     if (pin) infoBox.classList.add("open");
   }
-  function clearSel() { selId = null; pinned = false; Object.keys(EL).forEach(function (k) { EL[k].forEach(function (g) { g.classList.remove("sel"); }); }); infoBox.classList.remove("open"); infoBody.innerHTML = '<p class="cab-hint">Наведите курсор или нажмите на аппарат на схеме.</p>'; infoBody._h = null; }
+  function clearSel() { hooks.select.forEach(function (f) { f(null); }); selId = null; pinned = false; Object.keys(EL).forEach(function (k) { EL[k].forEach(function (g) { g.classList.remove("sel"); }); }); infoBox.classList.remove("open"); infoBody.innerHTML = '<p class="cab-hint">Наведите курсор или нажмите на аппарат на схеме.</p>'; infoBody._h = null; }
   function bindSvg(host) {
     host.addEventListener("click", function (e) {
       var g = e.target.closest(".bl-el");
@@ -670,20 +726,38 @@
     });
   }
 
+  /* ---------------- 3D / 2D ---------------- */
+  var view = "2d", ok3d = false;
+  function setView(v) {
+    if (v === "3d" && !ok3d) return;
+    view = v;
+    $("#hyd3d").hidden = v !== "3d"; $("#hyd2d").hidden = v === "3d";
+    $("#v-3d").setAttribute("aria-pressed", v === "3d" ? "true" : "false"); $("#v-2d").setAttribute("aria-pressed", v === "2d" ? "true" : "false");
+    hooks.view.forEach(function (f) { f(v); });
+  }
+  $("#v-3d").addEventListener("click", function () { setView("3d"); });
+  $("#v-2d").addEventListener("click", function () { setView("2d"); });
+  $("#v-reset").addEventListener("click", function () { hooks.reset.forEach(function (f) { f(); }); });
+  function ready3d(ok) {
+    ok3d = !!ok; $("#v-3d").disabled = !ok; $("#v-reset").disabled = !ok;
+    if (ok) setView("3d"); else { $("#hyd3d").hidden = true; }
+  }
+
   /* ---------------- запуск ---------------- */
   buildHydraulic(); buildWiring(); buildSteps();
   bindSvg(hydHost); bindSvg(wireHost);
   var last = 0;
   function frame(ts) {
     var dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
-    sim(dt * S.speed); render();
+    sim(dt * S.speed); render(); for (var h = 0; h < hooks.frame.length; h++) hooks.frame[h](dt);
     rafId = requestAnimationFrame(frame);
   }
   sim(0); render();
   rafId = requestAnimationFrame(frame);
   /* для проверки: window.BL.run(секунды) — прокрутить модель без ожидания */
   window.BL = {
-    S: S,
+    S: S, flows: flows, tempRGB: tempRGB, tempColor: tempColor, VDUR: VDUR, SENS: SENS, hooks: hooks, info: info,
+    selectedId: function () { return selId; }, pinned: function () { return pinned; }, clear: clearSel, ready3d: ready3d, view: function () { return view; },
     run: function (sec) { for (var t = 0; t < sec; t += 0.05) sim(0.05); render(); },
     summer: toSummer, normal: toNormal, leak: setLeak, goStep: goStep, select: select
   };

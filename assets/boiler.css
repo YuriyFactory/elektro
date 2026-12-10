@@ -109,3 +109,19 @@
 @media (prefers-reduced-motion: reduce) { .bw-live, .hp-flow, .spin, .hy-drop { animation-duration: 3s; } .bl-btn.bl-alarm[aria-pressed="true"] { animation: none; } }
 
 @media (min-width: 900px) and (min-height: 640px) { .bl-bar { position: sticky; top: var(--top); } }
+
+.bl-vh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.bl-vh .bl-h { margin: 8px 0 6px; }
+.bl-views { display: flex; gap: 6px; }
+.bl-views .bl-btn { min-height: 34px; padding: 0 12px; }
+.bl-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+.bl-legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; margin-right: 5px; vertical-align: middle; }
+.bl-3d { position: relative; height: min(76vh, 720px); min-height: 420px; background: radial-gradient(ellipse at 50% 30%, #fbf7ea, #e9e0c6); overflow: hidden; touch-action: none; }
+.bl-3d canvas { display: block; width: 100%; height: 100%; outline: none; }
+.bl-3d-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; }
+.bl-3d-hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: #6e6a62; background: rgba(251,250,246,.8); padding: 3px 8px; border-radius: 8px; pointer-events: none; }
+.hp-shine { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.6; stroke-linecap: round; transform: translate(-1.6px,-1.6px); pointer-events: none; }
+.hp-base { stroke: rgba(110, 120, 135, .45) !important; }
+.hp-flow { stroke: rgba(255,255,255,.95); }
+.bl-hyd[hidden], #hyd2d[hidden] { display: none; }
+@media (max-width: 700px) { .bl-3d { height: 66vh; min-height: 380px; } }

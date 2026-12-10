@@ -75,10 +75,19 @@
 
     <div class="cab-grid">
       <div class="bl-left">
-        <h2 class="bl-h">Гидравлика — принципиальная схема</h2>
-        <p class="bl-note">На чертеже нет трубопроводов. Эта схема составлена по текстовому описанию, чтобы было понятно, куда течёт вода. Назначение кранов (какой на что) — предположение, уточняется.</p>
+        <div class="bl-vh">
+          <h2 class="bl-h">Гидравлика — как устроен узел</h2>
+          <div class="bl-views" role="group" aria-label="Вид схемы">
+            <button type="button" class="bl-btn" id="v-3d" aria-pressed="false" disabled>3D</button>
+            <button type="button" class="bl-btn" id="v-2d" aria-pressed="false">Схема 2D</button>
+            <button type="button" class="bl-btn" id="v-reset" disabled title="Вернуть камеру">Сбросить вид</button>
+          </div>
+        </div>
+        <p class="bl-note">На чертеже нет трубопроводов. Схема составлена по описанию и фото узла: назначение кранов №1–6 подтверждено владельцем, какой именно привод Neptun на фото какому крану соответствует — уточняется. 3D: тяните — вращать, колесо или щипок — масштаб, два пальца или правая кнопка — сдвиг. Нажмите на кран, насос, бойлер или датчик — откроется карточка.</p>
+        <div class="bl-legend"><span><i style="background:#2d7bff"></i>холодная (10 °C)</span><span><i style="background:#8a4fe6"></i>остывшая, обратка</span><span><i style="background:#e53935"></i>горячая</span><span><i style="background:#9c0d17"></i>80 °C</span><span>цвет воды следует за температурой</span></div>
+        <div class="cab-scroll bl-scroll bl-3d" id="hyd3d" hidden><div class="bl-3d-msg" id="hyd3d-msg">Загрузка 3D…</div></div>
         <p class="bl-note bl-mobhint">Схемы шире экрана: прокручивайте их вбок.</p>
-        <div class="cab-scroll bl-scroll"><div class="bl-hyd" id="hyd"></div></div>
+        <div class="cab-scroll bl-scroll" id="hyd2d"><div class="bl-hyd" id="hyd"></div></div>
         <h2 class="bl-h">Электрическая схема — как на чертеже</h2>
         <div class="cab-scroll bl-scroll"><div class="bl-wire" id="wire"></div></div>
         <p class="bl-note">Схема перерисована с чертежа «Схема переключения на бойлер». Нумерация датчиков №1–14 введена здесь для удобства, на чертеже все подписаны одинаково «Датчик протечки SW005». Загорающиеся провода и контакторы показывают, что именно сейчас включено.</p>
@@ -90,5 +99,6 @@
     </div>
   </main>
   <script src="assets/boiler.js"></script>
+  <script type="module" src="assets/boiler3d.js"></script>
 </body>
 </html>
