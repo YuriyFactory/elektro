@@ -27,7 +27,7 @@
   /* ---------------- состояние ---------------- */
   var S = {
     mode: "normal", step: 0, playing: false, finished: false, dwell: 0,
-    leak: false, leakSensor: 8, drawUser: false, drawAuto: false, speed: 1,
+    leak: false, drawUser: false, drawAuto: false, speed: 1,
     T: 20, Tb: 20, v: [1, 1, 1, 0, 0, 0], pump: false, pumpW: 0, pumpAng: 0, heating: false, cut: false, resumeAfterLeak: false, hold: 0,
     seg: { cityIn: 60, hot: 60, loops: 46, ret: 32 }
   };
@@ -130,9 +130,9 @@
     1: "правый из трёх верхних приводов (стояк ХВС, ручка в жёлтой ткани, манометр под приводом)",
     2: "средний из трёх верхних приводов (стояк ГВС, чёрная ручка с манометром)",
     3: "левый из трёх верхних приводов (стояк ОБРАТКИ, красная ручка)",
-    4: "привод у серого бачка в центре",
-    5: "левый нижний привод у латунной гребёнки",
-    6: "левый привод у циркуляционного насоса"
+    4: "привод справа от гребёнок у серого бачка (ХВС в бойлер)",
+    5: "привод слева от латунных гребёнок (линия ГВС от бойлера)",
+    6: "привод у циркуляционного насоса (возврат в бойлер)"
   };
 
   var VMODE = {
@@ -150,26 +150,8 @@
     o = o || {};
     return { title: title, type: type, desc: desc, rows: rows || [], notes: o.notes || [], links: o.links || [], lines: o.lines || [], act: o.act || "" };
   }
-  var SENS = [null,
-    "Санузел Евы", "Санузел Евы", "Санузел Богдана", "Санузел Богдана", "Гостевой санузел",
-    "Гостевой санузел", "Санузел родителей", "Санузел родителей", "Санузел родителей", "Кухня, под раковиной",
-    "Постирочная", "Постирочная", "Под гребёнкой (подача)", "Под гребёнкой (обратка)"];
-  var SENSSHORT = [null, "Сан. Евы", "Сан. Евы", "Сан. Богдана", "Сан. Богдана", "Гостевой", "Гостевой", "Сан. родит.", "Сан. родит.", "Сан. родит.", "Кухня", "Постирочная", "Постирочная", "Гребёнка", "Гребёнка"];
-  var sensorRow = function (n) { return n <= 5 ? 1 : n <= 10 ? 2 : 3; };
-
   function info(id) {
     var m;
-    if (/^sw\d+$/.test(id)) {
-      var n = +id.slice(2), r = sensorRow(n);
-      var alarm = S.leak && S.leakSensor === n;
-      return mk("Датчик протечки SW005", "№" + n + " из 14 · линия " + r + " из 3",
-        "Датчик воды на полу (место: " + SENS[n] + "). Датчики соединены цепочками по пять, пять и четыре штуки, три цепочки заходят в контроллер WB-MWAC. Сработал любой — контроллер даёт команду перекрыть краны.",
-        [row("Расположение", "<b>" + SENS[n] + "</b>"),
-         row("Состояние", alarm ? "<b style=\"color:#c5362b\">ПРОТЕЧКА</b>" : "норма, сухо"),
-         row("Линия", "цепочка " + r + " → вход WB-MWAC " + PEND)],
-        { notes: ["Датчики стоят во всех санузлах, на кухне под раковиной, в постирочной и под гребёнками. Точное число по помещениям и принадлежность к цепочкам — уточняется; номер №1–14 введён на этой странице."],
-          act: alarm ? '<button type="button" class="bl-btn" data-act="leak-off">Сбросить протечку</button>' : '<button type="button" class="bl-btn bl-alarm" data-act="leak:' + n + '">Сработал этот датчик</button>' });
-    }
     if (/^c[1-6]$/.test(id)) {
       var k = +id[1], on = targets()[k - 1] > 0;
       return mk("Контактор №" + k, "ESB20-11N-06",
@@ -195,8 +177,8 @@
         { notes: ["На странице щита АСУ QF62 питает блок HDR15-12 для WB-MWAC. Тот же ли это автомат — уточняется."], links: [["Автомат QF62 на щите АСУ", "asu.html#QF62"]] });
       case "HDR": return mk("HDR30-12", "блок питания 12 В DC", "Преобразует 220 В в 12 В для приводов задвижек. 12 В идут на контакторы ESB20-11N-06, а через них — на краны №1–6.",
         [row("Выход", "12 В (+ красная линия)"), row("Мощность", "30 Вт по обозначению")], { notes: ["На странице щита АСУ для WB-MWAC указан HDR15-12; здесь на чертеже HDR30-12 — расхождение, уточняется."] });
-      case "MWAC": return mk("WB-MWAC", "Water Leak and Meters Controller", "Контроллер протечки воды и счётчиков Wiren Board. К нему подключены 14 датчиков SW005 тремя цепочками. При срабатывании любого датчика даёт сигнал на перекрытие кранов.",
-        [row("Датчики", "14 × SW005, 3 линии"), row("Сейчас", S.leak ? "<b style=\"color:#c5362b\">ПРОТЕЧКА, краны перекрываются</b>" : "протечек нет"), row("Связь", "RS-485 (зелёная линия) с WB-MR6C и WB-M1W2")],
+      case "MWAC": return mk("WB-MWAC", "Water Leak and Meters Controller", "Контроллер протечки воды и счётчиков Wiren Board. При протечке даёт сигнал на перекрытие кранов.",
+        [row("Сейчас", S.leak ? "<b style=\"color:#c5362b\">ПРОТЕЧКА, краны перекрываются</b>" : "протечек нет"), row("Связь", "RS-485 (зелёная линия) с WB-MR6C и WB-M1W2")],
         { notes: ["На щите АСУ в данных есть WB-MWAC v2 под обозначением Bi27 (учёт воды и контроль протечек). Тот же ли это прибор — вероятно, уточняется."], links: [["Bi27 WB-MWAC v2 на щите АСУ", "asu.html#Bi27"]] });
       case "MR1": return mk("WB-MR6C v.2 №1", "6-Channel Relay", "Шесть реле, по одному на каждую задвижку. Включённые реле запускают контакторы ESB20-11N-06 №1–6.",
         [row("Каналы K1–K6", targets().map(function (t, j) { return "K" + (j + 1) + ": " + (t ? "вкл" : "выкл"); }).join(" · ")), row("Связь", "RS-485")],
@@ -217,14 +199,20 @@
         [row("Показание", Math.round(S.T) + " °C"), row("Пороги", "60 °C — насос вкл; 30 °C — насос выкл")]);
       case "boiler": return mk("Бойлер №8", "накопительный водонагреватель", "Греет воду летом, когда нет горячей воды от города. Регулятор температуры — в нижней части бойлера.",
         [row("Температура", Math.round(S.T) + " °C"), row("Питание 220 В", heaterCmd() ? "через розетку" : "выключено"), row("ТЭН", S.heating ? "греет" : heaterCmd() ? "отключён регулятором" : "выкл"), row("Установка", "80 °C (регулятор внизу)"), row("Объём", PEND)]);
-      case "loops": return mk("Контуры санузлов и гребёнки", "нержавеющие гребёнки подачи и обратки", "Справа на фото — гребёнка подачи и гребёнка обратки, от них чёрные изолированные трубы к санузлам. Горячая вода идёт по контурам санузлов (на схеме условно три). Летом их питает бойлер через насос №7, зимой — городское ГВС.",
+      case "loops": return mk("Санузлы: контуры от гребёнок", "подача от гребёнки ГВС, возврат в гребёнку обратки", "Горячая вода идёт от гребёнки ГВС по чёрным изолированным трубам к санузлам и возвращается в гребёнку обратки ГВС (там балансировочные вентили). Летом контур питает бойлер через насос №7, зимой — городское ГВС.",
         [row("Сейчас", (S.pump && op(4) && op(5)) ? "циркуляция от бойлера" : (isNormal() && !S.leak && op(1) && op(2)) ? "циркуляция городского ГВС" : "циркуляции нет"), row("Количество контуров", PEND)]);
       case "city": return mk("ГВС от города", "подача и циркуляция", "В режиме «Норма» горячая вода идёт от города через краны №2 и №3. Летом города нет, и краны №2, №3 закрываются.",
         [row("Сейчас", isNormal() ? "горячая вода есть" : "горячей воды нет (лето)")]);
       case "exp": return mk("Расширительный бак", "белый мембранный бак", "Гасит скачки давления при нагреве воды в бойлере.", [row("Подключение", PEND)]);
       case "flt": return mk("Фильтр и редуктор давления", "серые корпуса с манометрами", "На стояках холодной и горячей воды под приводами. В схеме переключения участвуют как часть линий кранов №1 и №2.", [row("Точное назначение", PEND)]);
-      case "manC": return mk("Латунная гребёнка (холодная)", "распределительный коллектор, белые рукоятки", "Раздаёт холодную воду по помещениям; чёрные трубы в изоляции уходят вниз.", [row("Сейчас", flows().fixCold > 0.05 ? "идёт водоразбор" : "воды не движется")]);
-      case "manH": return mk("Латунная гребёнка (горячая)", "распределительный коллектор, красные рукоятки", "Раздаёт горячую воду по помещениям.", [row("Температура", Math.round(S.seg.hot) + " °C"), row("Сейчас", flows().fixHot > 0.05 ? "идёт водоразбор" : "вода не движется")]);
+      case "manC": return mk("Гребёнка ХВС", "латунная, красные маховички, нижняя из трёх", "Раздаёт холодную воду по санузлам, кухне и постирочной: четыре выхода вниз, дальше чёрные изолированные трубы по полу. Питается от правого стояка ХВС (кран №1); от него же идёт ветка в бойлер через кран №4.",
+        [row("Сейчас", flows().fixCold > 0.05 ? "идёт водоразбор" : "вода не движется"), row("Температура", "≈ 12 °C"), row("Выходы", "4 вниз, под каждым латунные разъёмные соединения")], { notes: ["Роль гребёнки подтверждена владельцем по фото. Число выходов на схеме — по фото."] });
+      case "manH": return mk("Гребёнка ГВС", "латунная, красные маховички, средняя из трёх", "Раздаёт горячую воду по санузлам: четыре выхода вниз. Питается от среднего стояка ГВС (кран №2, город) и, летом, от бойлера (кран №5).",
+        [row("Температура", Math.round(S.seg.hot) + " °C"), row("Сейчас", flows().fixHot > 0.05 ? "идёт водоразбор" : (flows().cF + flows().bF > 0.05 ? "циркуляция" : "вода не движется")), row("Выходы", "4 вниз")], { notes: ["Роль гребёнки подтверждена владельцем по фото."] });
+      case "manR": return mk("Гребёнка обратки ГВС", "латунная, белые колпачки — балансировочные вентили, верхняя из трёх", "Собирает циркуляцию горячей воды из санузлов. Белые колпачки — балансировочные вентили: ими выравнивают расход по контурам. Отсюда вода уходит на ОБРАТКУ города (кран №3) или, летом, через кран №6 и насос №7 в бойлер.",
+        [row("Температура", Math.round(S.seg.ret) + " °C"), row("Сейчас", flows().cF + flows().bF > 0.05 ? "идёт циркуляция" : "циркуляции нет"), row("Выходы", "4 вниз (балансировочные вентили)")], { notes: ["Роль гребёнки подтверждена владельцем по фото. Цвет воды подобран как «прохладная обратка»."] });
+      case "manS": return mk("Нержавеющие гребёнки на правой стене", "две горизонтальные гребёнки с чёрными трубами в изоляции", "Стоят на правой стене узла; у нижней белые колпачки. В схему переключения ГВС на бойлер не входят.",
+        [row("Назначение", PEND), row("Приводы Neptun", "два привода на подводке (на фото)")], { notes: ["Что именно подключено к этим гребёнкам, неизвестно — уточняется. На 3D их внешний вид и положение показаны по фото, потока воды в них нет."] });
       case "xa1": case "xa2": return mk("Привод Neptun на гребёнке", "жёлтый привод крана", "Два привода на стояках нержавеющей гребёнки справа. В схему переключения на бойлер (краны №1–6) не входят.", [row("Назначение", PEND)], { notes: ["На фото узла таких приводов восемь; в этой схеме шесть. Остальные два — другие контуры, уточняется."] });
       case "cold": return mk("Холодная вода", "ввод", "Холодная вода через кран №1; из неё же набирается бойлер (кран №4).", [row("Кран №1", vstate(0))]);
     }
@@ -236,7 +224,7 @@
   var EL = {};            // id -> [элементы]
   var pipes = [];         // {fill, flows:[{el,on()}], st()}
   var wires = [];         // {el, on()}
-  var bGradTop, bGradBot, vglyph = [], pumpG, boilerWater, boilerTxt, boilerCoil, hLeak, vBadges = [], leds = {}, wins = [], sensG = [], sensBox = [];
+  var bGradTop, bGradBot, vglyph = [], pumpG, boilerWater, boilerTxt, boilerCoil, hLeak, vBadges = [], leds = {}, wins = [];
   var rafId = 0;
 
   function el(parent, id, attrs, label) {
@@ -291,7 +279,7 @@
     var lg = el(svg, "loops", null, "Контуры санузлов");
     hit(lg, 285, 168, 350, 134, 8);
     E("rect", { x: 285, y: 168, width: 350, height: 134, rx: 8, fill: "none", stroke: "#8a867e", "stroke-dasharray": "5 4" }, lg).style.pointerEvents = "none";
-    E("text", { x: 292, y: 164, "class": "ht small" }, lg, "контуры санузлов (количество уточняется)");
+    E("text", { x: 292, y: 164, "class": "ht small" }, lg, "санузлы: подача от гребёнки ГВС, возврат в гребёнку обратки (контуров — уточняется)");
     ["Санузел 1", "Санузел 2", "Санузел 3"].forEach(function (t, i) { E("text", { x: 330 + i * 130, y: 296, "class": "ht", "text-anchor": "middle" }, lg, t); });
     hLeak = E("g", { opacity: 0 }, svg);
     E("path", { "class": "hy-drop", d: "M460,214 q-7,12 0,16 q7,-4 0,-16 z", fill: "#2b6cf0" }, hLeak);
@@ -309,7 +297,15 @@
     var cd = el(svg, "cold", null, "Холодная вода");
     hit(cd, 12, 438, 130, 30, 4);
     E("text", { x: 20, y: 452, "class": "ht b" }, cd, "Холодная вода (ввод)");
-    E("text", { x: 458, y: 456, "class": "ht small" }, svg, "к санузлам (ХВС)");
+    var mc = el(svg, "manC", null, "Гребёнка ХВС");
+    hit(mc, 452, 440, 150, 22, 4);
+    E("text", { x: 458, y: 456, "class": "ht small" }, mc, "гребёнка ХВС → санузлы");
+    var mh = el(svg, "manH", null, "Гребёнка ГВС");
+    hit(mh, 626, 136, 116, 22, 4);
+    E("text", { x: 632, y: 152, "class": "ht small" }, mh, "гребёнка ГВС");
+    var mr = el(svg, "manR", null, "Гребёнка обратки ГВС");
+    hit(mr, 296, 335, 250, 22, 4);
+    E("text", { x: 302, y: 350, "class": "ht small" }, mr, "гребёнка обратки ГВС · балансировочные вентили");
     E("text", { x: 640, y: 90, "class": "ht small", "text-anchor": "middle" }, svg, "горячая из бойлера");
     E("text", { x: 660, y: 306, "class": "ht small" }, svg, "возврат в бойлер");
 
@@ -398,34 +394,15 @@
     function T(parent, x, y, s, size, o) { o = o || {}; var t = E("text", { x: x, y: y, "class": "bw-t", "text-anchor": o.a || "start", style: "font-size:" + size + "px" + (o.b ? ";font-weight:700" : "") + (o.fill ? ";fill:" + o.fill : "") }, parent, s); if (o.rot) t.setAttribute("transform", "rotate(" + o.rot + " " + x + " " + y + ")"); return t; }
     var always = function () { return true; };
 
-    /* датчики */
-    var cols = [18, 95, 172, 249, 325], rows = [198, 268, 338];
-    var sg = [], n = 0;
-    rows.forEach(function (y, r) {
-      for (var c = r === 2 ? 1 : 0; c < 5; c++) {
-        n++;
-        var x = cols[c], g = el(dl, "sw" + n, null, "Датчик протечки SW005 №" + n);
-        hit(g, x - 2, y - 2, 74, 68, 4);
-        var box = E("rect", { "class": "bw-box", x: x, y: y, width: 70, height: 52 }, g);
-        T(g, x + 6, y + 17, "Датчик", 13); T(g, x + 6, y + 31, "протечки", 13); T(g, x + 6, y + 45, "SW005", 13);
-        T(g, x + 66, y + 10, "№" + n, 8, { a: "end", fill: "#888" });
-        T(g, x + 35, y + 62, SENSSHORT[n], 8.5, { a: "middle", fill: "#555" });
-        sensG[n] = g; sensBox[n] = box;
-        if (c < 4) wire("M" + (x + 70) + "," + (y + 26) + " H" + (cols[c + 1]), "sig", function () { return false; }, { col: "#444" });
-      }
-    });
-    wire("M53,250 V268", "sig", function () { return false; }, { col: "#444" });
-    // линии к WB-MWAC
-    rows.forEach(function (y, r) {
-      var yc = y + 26;
+    /* линии от контроллера протечки (датчики на схеме не показываются) */
+    [0, 1, 2].forEach(function (r) {
+      var yc = [224, 294, 364][r];
       var red = "M395," + (yc - 5) + " H" + (405 + r * 8) + " V" + (205 - r * 3) + " H" + (472 + r * 8) + " V215";
       var blu = "M395," + (yc + 5) + " H" + (432 + r * 8) + " V" + (209 - r * 3) + " H" + (500 + r * 8) + " V215";
-      var alarm = function () { return S.leak && sensorRow(S.leakSensor) === r + 1; };
+      var alarm = function () { return S.leak; };
       wire(red, "v12", alarm, { k: "alarm", col: "#d9261c" });
       wire(blu, "sig", alarm, { k: "alarm" });
-      for (var c = (r === 2 ? 4 : 5); c-- > 0;) {}
     });
-    T(svg, 22, 190, "14 датчиков протечки, три цепочки", 9, { fill: "#666" });
 
     /* QF, HDR, шины */
     var qg = el(dl, "QF", null, "QF S201 S10"); hit(qg, 476, 88, 42, 70, 3);
@@ -559,7 +536,7 @@
     /* легенда */
     var lg = E("g", null, svg), ly = 440;
     T(lg, 22, ly - 8, "Обозначения", 11, { b: true });
-    [["#d9261c", "красная — +12 В и фаза", ""], ["#444", "серая сплошная — L, штрих — N и 220 В", "7 3 2 3"], ["#1f3de0", "синяя — сигнал датчиков и реле", ""], ["#27c93f", "зелёная — RS-485 и питание модулей", ""]].forEach(function (l, i) {
+    [["#d9261c", "красная — +12 В и фаза", ""], ["#444", "серая сплошная — L, штрих — N и 220 В", "7 3 2 3"], ["#1f3de0", "синяя — сигнал и реле", ""], ["#27c93f", "зелёная — RS-485 и питание модулей", ""]].forEach(function (l, i) {
       var yy = ly + 8 + i * 16;
       E("path", { d: "M22," + yy + " H56", stroke: l[0], "stroke-width": 2, "stroke-dasharray": l[2] || "none" }, lg);
       T(lg, 62, yy + 4, l[1], 10.5);
@@ -609,10 +586,6 @@
     leds.r2[0].classList.toggle("on", heaterCmd()); leds.r2[1].classList.toggle("on", S.pump);
     leds.ntc.textContent = Math.round(S.T) + " °C";
     wins.forEach(function (w, i) { w.classList.toggle("on", tg[i] > 0); });
-    for (var s = 1; s <= 14; s++) {
-      var a = S.leak && S.leakSensor === s;
-      sensG[s].classList.toggle("blink", a); sensBox[s].classList.toggle("alarm", a);
-    }
     // панель состояния
     tempEl.textContent = Math.round(S.T) + " °C";
     tempFill.style.width = clamp(S.T, 0, 100) + "%"; tempFill.style.background = bc;
@@ -623,7 +596,7 @@
     if (chipsHost._k !== chips) { chipsHost.innerHTML = chips; chipsHost._k = chips; }
     // сообщение
     var msg, alarm = false;
-    if (S.leak) { alarm = true; msg = isNormal() ? "ПРОТЕЧКА (датчик №" + S.leakSensor + "). Краны №1, 2, 3 перекрываются." : "ПРОТЕЧКА (датчик №" + S.leakSensor + "). Краны №1, 4, 5, 6 перекрываются, насос №7 выключен, питание бойлера 220 В отключено."; }
+    if (S.leak) { alarm = true; msg = isNormal() ? "ПРОТЕЧКА. Краны №1, 2, 3 перекрываются." : "ПРОТЕЧКА. Краны №1, 4, 5, 6 перекрываются, насос №7 выключен, питание бойлера 220 В отключено."; }
     else if (isNormal()) msg = "Режим «Норма»: краны №1, 2, 3 открыты; №4, 5, 6 закрыты; насос №7 и бойлер №8 выключены. Горячая вода идёт от города.";
     else if (S.finished) msg = "Шаги пройдены. Нагрев продолжается: при 60 °C насос №7 включится снова (п. 4), бойлер греется до 80 °C. Нажмите «Водоразбор», чтобы снова остудить воду.";
     else msg = "Шаг " + S.step + ". " + STEPS[S.step - 1] + "." + (S.step === 3 || S.step === 4 ? " Температура: " + Math.round(S.T) + " °C." : S.step === 6 ? " Идёт водоразбор, температура: " + Math.round(S.T) + " °C." : "");
@@ -692,20 +665,20 @@
   infoBody.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
     var a = b.getAttribute("data-act");
-    if (a === "leak-off") setLeak(false); else if (a.indexOf("leak:") === 0) setLeak(true, +a.slice(5));
+    if (a === "leak-off") setLeak(false); 
   });
   $("#bl-close").addEventListener("click", clearSel);
 
   /* ---------------- управление ---------------- */
   function setLeak(on, sensor) {
-    if (on) { if (!S.leak) S.resumeAfterLeak = S.playing; S.leak = true; if (sensor) S.leakSensor = sensor; S.playing = false; }
+    if (on) { if (!S.leak) S.resumeAfterLeak = S.playing; S.leak = true; S.playing = false; }
     else if (S.leak) { S.leak = false; S.playing = S.resumeAfterLeak && !isNormal() && !S.finished; }
   }
   function toNormal() { S.playing = false; S.drawAuto = false; goStep(0); }
   function toSummer() { S.drawAuto = false; goStep(1); S.playing = true; }
   $("#b-normal").addEventListener("click", toNormal);
   $("#b-summer").addEventListener("click", toSummer);
-  $("#b-leak").addEventListener("click", function () { setLeak(!S.leak, S.leakSensor); });
+  $("#b-leak").addEventListener("click", function () { setLeak(!S.leak); });
   $("#b-play").addEventListener("click", function () {
     if (S.leak) return;
     if (isNormal() || S.finished) toSummer(); else S.playing = !S.playing;
@@ -756,7 +729,7 @@
   rafId = requestAnimationFrame(frame);
   /* для проверки: window.BL.run(секунды) — прокрутить модель без ожидания */
   window.BL = {
-    S: S, flows: flows, tempRGB: tempRGB, tempColor: tempColor, VDUR: VDUR, SENS: SENS, hooks: hooks, info: info,
+    S: S, flows: flows, tempRGB: tempRGB, tempColor: tempColor, VDUR: VDUR, hooks: hooks, info: info,
     selectedId: function () { return selId; }, pinned: function () { return pinned; }, clear: clearSel, ready3d: ready3d, view: function () { return view; },
     run: function (sec) { for (var t = 0; t < sec; t += 0.05) sim(0.05); render(); },
     summer: toSummer, normal: toNormal, leak: setLeak, goStep: goStep, select: select

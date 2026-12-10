@@ -81,9 +81,6 @@
 .bw-live.k-sig { stroke: #2b6cf0; filter: drop-shadow(0 0 3px #2b6cf0); }
 .bw-live.k-bus { stroke: #1fbf3f; filter: drop-shadow(0 0 3px #1fbf3f); }
 .bw-live.k-alarm { stroke: #ff1a1a; stroke-width: 3.2; filter: drop-shadow(0 0 4px #ff1a1a); animation-duration: .25s; }
-.bw-sens.blink .bw-box { animation: blBlink .4s ease-in-out infinite alternate; }
-.bw-sens.blink .bw-hl2 { opacity: 1; }
-.bw-sens .bw-box.alarm { fill: #ffd6d2; }
 .bw-vstat-open { fill: #2fa84f; }
 .bw-vstat-closed { fill: #d9362b; }
 
