@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ГВС: переключение на бойлер · квартира 80</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/boiler.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="brand-k">ГВС</span>
+      <span>
+        <strong>Переключение на бойлер</strong>
+        <small>Летний режим, анимированная схема</small>
+      </span>
+    </a>
+    <nav>
+      <a href="plan.html">План</a>
+      <a href="panel.html">Щит ЩР</a>
+      <a href="asu.html">Щит АСУ</a>
+      <a href="boiler.html" aria-current="page">ГВС</a>
+    </nav>
+  </header>
+  <main class="wrap bl-wrap">
+    <h1>ГВС: переключение на бойлер</h1>
+    <p class="lead">Анимация по чертежу «Схема переключения на бойлер». Режим «Норма» — горячая вода от города; режим «Лето» — города нет, воду греет бойлер №8 и гонит по контурам санузлов насос №7. Нажмите «Лето» и смотрите по шагам либо управляйте режимами и протечкой вручную. Наведите курсор (на телефоне — нажмите) на любой аппарат: появится карточка.</p>
+
+    <section class="bl-bar" aria-label="Управление">
+      <div class="bl-row">
+        <div class="bl-modes" role="group" aria-label="Режим">
+          <button type="button" id="b-normal" class="bl-btn">Норма</button>
+          <button type="button" id="b-summer" class="bl-btn">Лето</button>
+          <button type="button" id="b-leak" class="bl-btn bl-alarm">Протечка</button>
+        </div>
+        <div class="bl-play" role="group" aria-label="Пошаговое воспроизведение">
+          <button type="button" id="b-prev" class="bl-btn" aria-label="Шаг назад" title="Шаг назад">◀</button>
+          <button type="button" id="b-play" class="bl-btn bl-primary">Пуск ▶</button>
+          <button type="button" id="b-next" class="bl-btn" aria-label="Шаг вперёд" title="Шаг вперёд">▶▏</button>
+          <button type="button" id="b-speed" class="bl-btn" title="Скорость анимации">×1</button>
+        </div>
+        <label class="bl-draw"><input type="checkbox" id="b-draw"> Водоразбор</label>
+      </div>
+      <div class="bl-status" aria-live="polite">
+        <div class="bl-temp" title="Температура воды в бойлере (датчик NTC)">
+          <div class="bl-temp-top"><span>Бойлер №8</span><b id="s-temp">20 °C</b></div>
+          <div class="bl-temp-bar"><i id="s-temp-fill"></i><u style="left:30%"><em>30</em></u><u style="left:60%"><em>60</em></u><u style="left:80%"><em>80</em></u></div>
+        </div>
+        <div class="bl-chips" id="s-chips"></div>
+        <div class="bl-msg" id="s-msg"></div>
+      </div>
+    </section>
+
+    <section class="bl-steps">
+      <div>
+        <h3>Режим «Норма»</h3>
+        <ul class="bl-txt">
+          <li>Краны №1, №2, №3 — открыты.</li>
+          <li>Краны №4, №5, №6 — закрыты, насос №7 — выключен, бойлер №8 выключен.</li>
+          <li class="bl-leaktxt">При срабатывании датчиков протечки краны №1, 2, 3 перекрываются.</li>
+        </ul>
+        <h3>При протечке в режиме «Лето»</h3>
+        <ul class="bl-txt">
+          <li class="bl-leaktxt">Краны №1, 4, 5, 6 перекрываются, насос №7 выключается, питание бойлера 220 В выключается.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Режим «Лето» <small>(нет горячего водоснабжения от города)</small></h3>
+        <ol class="bl-ol" id="steps"></ol>
+        <p class="bl-foot">Вода в бойлере нагревается до установленной температуры 80 °C (регулятор в нижней части бойлера).</p>
+      </div>
+    </section>
+
+    <div class="cab-grid">
+      <div class="bl-left">
+        <h2 class="bl-h">Гидравлика — принципиальная схема</h2>
+        <p class="bl-note">На чертеже нет трубопроводов. Эта схема составлена по текстовому описанию, чтобы было понятно, куда течёт вода. Назначение кранов (какой на что) — предположение, уточняется.</p>
+        <p class="bl-note bl-mobhint">Схемы шире экрана: прокручивайте их вбок.</p>
+        <div class="cab-scroll bl-scroll"><div class="bl-hyd" id="hyd"></div></div>
+        <h2 class="bl-h">Электрическая схема — как на чертеже</h2>
+        <div class="cab-scroll bl-scroll"><div class="bl-wire" id="wire"></div></div>
+        <p class="bl-note">Схема перерисована с чертежа «Схема переключения на бойлер». Нумерация датчиков №1–14 введена здесь для удобства, на чертеже все подписаны одинаково «Датчик протечки SW005». Загорающиеся провода и контакторы показывают, что именно сейчас включено.</p>
+      </div>
+      <aside class="cab-info" id="bl-info" aria-live="polite">
+        <button type="button" class="cab-close" id="bl-close" aria-label="Закрыть">×</button>
+        <div id="bl-info-body"><p class="cab-hint">Наведите курсор или нажмите на аппарат на схеме: краны, насос, бойлер, реле, контакторы, датчики протечки.</p></div>
+      </aside>
+    </div>
+  </main>
+  <script src="assets/boiler.js"></script>
+</body>
+</html>
