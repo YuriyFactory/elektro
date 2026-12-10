@@ -23,7 +23,7 @@
   let zoom = 1;
   let family = "all";
   let caps = false;
-  const layers = { sockets: true, lights: true, tech: true };
+  const layers = { sockets: true, lights: true, tech: true, vent: false, ac: false };
   const query = ui.params();
   const isNarrow = () => viewport.clientWidth < 800;
 
@@ -32,7 +32,8 @@
   function applyMargins() {
     const hud = document.querySelector(".hud");
     const narrow = isNarrow();
-    sheet.style.marginTop = hud.querySelector("#layers").offsetHeight + hud.querySelector("#families").offsetHeight + 30 + "px";
+    const lg = hud.querySelector("#hvac-legend");
+    sheet.style.marginTop = hud.querySelector("#layers").offsetHeight + hud.querySelector("#families").offsetHeight + (lg && !lg.hidden ? lg.offsetHeight + 6 : 0) + 30 + "px";
     sheet.style.marginBottom = (narrow ? Math.round(viewport.clientHeight * 0.5) : 90) + "px";
     sheet.style.marginRight = (narrow ? 16 : 430) + "px";
     sheet.style.marginLeft = "16px";
@@ -317,6 +318,7 @@
   /* ---------- cards ---------- */
   function closeCard() {
     card.classList.remove("show");
+    if (typeof hvSelect === "function") hvSelect(null);
   }
   function kv(dl, k, v, cls) {
     if (v == null || v === "") return;
@@ -691,6 +693,10 @@
       btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
       sheet.classList.toggle("hide-" + k, !layers[k]);
       $("families").style.visibility = layers.sockets ? "" : "hidden";
+      if (k === "vent" || k === "ac") {
+        renderHvLegend();
+        applyMargins();
+      }
     });
   });
   document.addEventListener("keydown", (e) => {
@@ -774,7 +780,183 @@
   );
   ["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
 
+  /* ---------- вентиляция и кондиционеры (assets/hvac.js из исполнительной DXF) ---------- */
+  const HV = window.HVAC || null;
+  const hvacHost = $("hvac");
+  const hvLegend = $("hvac-legend");
+  const HV_SYS = { "К1.1": "k11", "К1.2": "k12", "К1.3": "k13", "К1.4": "k14" };
+  const HV_POWER = { "К1.1": "K.1.12-1", "К1.2": "K.1.12-2", "К1.3": "K.1.12-3", "К1.4": "K.1.12-4" };
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const hvItem = (id) => (HV ? HV.items.find((i) => i.id === id) : null);
+  const roomTxt = (n) => (n ? "п. " + n + " " + ui.roomName(n) : "");
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach((k) => attrs[k] != null && e.setAttribute(k, attrs[k]));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function hvTitle(it) {
+    if (it.kind === "unit") return it.id + " · " + it.type + " " + it.model;
+    if (it.kind === "slot") return it.name + " · система " + it.sys;
+    if (it.kind === "damper") return (it.asu ? it.asu.code + " · " : "") + (it.fresh ? "клапан КВК с электроприводом" : "клапан на вытяжке");
+    return it.name;
+  }
+  function renderHvac() {
+    if (!HV || !hvacHost) return;
+    const svg = svgEl("svg", { viewBox: "0 0 " + HV.vb[0] + " " + HV.vb[1], preserveAspectRatio: "none", "aria-hidden": "false" }, hvacHost);
+    const gv = svgEl("g", { class: "hv-vent" }, svg);
+    const ga = svgEl("g", { class: "hv-ac" }, svg);
+    svgEl("path", { d: HV.vent.exhaust, class: "hv-net hv-duct hv-c-exh hv-dimmable" }, gv);
+    svgEl("path", { d: HV.vent.fresh, class: "hv-net hv-duct hv-c-fresh hv-dimmable" }, gv);
+    Object.keys(HV_SYS).forEach((k) => svgEl("path", { d: HV.ac[k], class: "hv-net hv-duct hv-dimmable hv-c-" + HV_SYS[k], "data-sys": k }, ga));
+    svgEl("path", { d: HV.ac.drain, class: "hv-net hv-pipe hv-c-drain hv-dimmable" }, ga);
+    svgEl("path", { d: HV.ac.freon, class: "hv-net hv-pipe hv-c-freon hv-dimmable" }, ga);
+    HV.items.forEach((it) => {
+      const vent = it.kind === "damper" || it.kind === "grille";
+      const host = vent ? gv : ga;
+      const col = vent ? (it.kind === "grille" || !it.fresh ? "exh" : "fresh") : HV_SYS[it.sys];
+      const g = svgEl("g", { class: "hv-dimmable", "data-sys": it.sys || "" }, host);
+      const p = svgEl("path", { d: it.d, class: "hv-it " + it.kind + " hv-c-" + col, "data-id": it.id, tabindex: "0", role: "button", "aria-label": hvTitle(it) }, g);
+      svgEl("title", {}, p).textContent = hvTitle(it);
+      // невидимая зона побольше — чтобы мелкие клапаны и решётки легко нажимались пальцем
+      const cx = (it.x * HV.vb[0]) / 100, cy = (it.y * HV.vb[1]) / 100;
+      const hit = svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: it.kind === "unit" ? 10 : 22, class: "hv-hit", "data-id": it.id }, g);
+      svgEl("title", {}, hit).textContent = hvTitle(it);
+      if (it.kind === "unit") {
+        const t = svgEl("text", { x: (cx + 34).toFixed(1), y: (cy + 9).toFixed(1), class: "hv-lab hv-c-" + col }, g);
+        t.textContent = it.id;
+      }
+      [p, hit].forEach((el) => {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openHvac(it.id, true);
+        });
+        el.addEventListener("keydown", (ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), openHvac(it.id, true)));
+      });
+    });
+    renderHvLegend();
+  }
+  function renderHvLegend() {
+    if (!hvLegend) return;
+    const sw = (cls, txt, shape) => '<span class="sw hv-c-' + cls + '"><i class="' + (shape || "") + '"></i><span>' + txt + "</span></span>";
+    let h = "";
+    if (layers.ac)
+      h += "<b>Кондиционеры:</b>" + Object.keys(HV_SYS).map((k) => sw(HV_SYS[k], k)).join("") + sw("freon", "фреон", "ln") + sw("drain", "дренаж", "ln");
+    if (layers.vent) h += (h ? '<span style="flex-basis:100%;height:0"></span>' : "") + "<b>Вентиляция:</b>" + sw("fresh", "приток, клапаны КВК") + sw("exh", "вытяжка, решётки");
+    hvLegend.innerHTML = h;
+    hvLegend.hidden = !h;
+  }
+  function setLayer(k, on) {
+    layers[k] = on;
+    const btn = document.querySelector('#layers [data-layer="' + k + '"]');
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
+    sheet.classList.toggle("hide-" + k, !on);
+    renderHvLegend();
+  }
+  function hvSelect(id) {
+    if (!hvacHost) return;
+    const it = id ? hvItem(id) : null;
+    hvacHost.classList.toggle("has-sel", !!it);
+    hvacHost.querySelectorAll(".hv-it").forEach((e) => e.classList.toggle("is-on", !!it && e.dataset.id === id));
+    hvacHost.querySelectorAll(".hv-dimmable").forEach((e) => e.classList.toggle("is-sys", !!it && !!it.sys && e.dataset.sys === it.sys));
+  }
+  function hvSec(title, lines, fine) {
+    const s = ui.el("section", "hv-sec");
+    s.appendChild(ui.el("h3", null, title));
+    lines.forEach((l) => (typeof l === "string" ? s.appendChild(ui.el("p", null, l)) : s.appendChild(l)));
+    if (fine) s.appendChild(ui.el("p", "fine", fine));
+    return s;
+  }
+  function openHvac(id, fromTap) {
+    const it = hvItem(id);
+    if (!it) return;
+    const isVent = it.kind === "damper" || it.kind === "grille";
+    if (isVent && !layers.vent) setLayer("vent", true);
+    if (!isVent && !layers.ac) setLayer("ac", true);
+    setHi(null);
+    hideBanner();
+    hvSelect(id);
+    const head = ui.el("div", "card-head");
+    const col = isVent ? (it.kind === "grille" || !it.fresh ? "exh" : "fresh") : HV_SYS[it.sys];
+    const icon = ui.el("span", "card-icon hv-ico hv-c-" + col, it.kind === "unit" ? "❄" : isVent ? "≋" : "▭");
+    const t = ui.el("div");
+    const out = [head];
+    const acts = ui.el("div", "card-acts");
+    const dl = ui.el("dl", "kv");
+    let h2, sub;
+    if (it.kind === "unit") {
+      h2 = it.id + " · кондиционер";
+      sub = it.type + " · " + roomTxt(it.asu.room);
+      kv(dl, "Система", it.system);
+      kv(dl, "Модель", it.model);
+      kv(dl, "Ш×В×Г", it.size + " мм");
+      kv(dl, "Расход воздуха", it.flow);
+      kv(dl, "Мощность", it.cap.replace(/(\d)\.(\d)/g, "$1,$2"));
+      kv(dl, "Обслуживает", it.serves.map(roomTxt).join(", "));
+      kv(dl, "Наружный блок", "в чертеже ОВ не показан");
+      out.push(acts, dl);
+      const a = it.asu;
+      out.push(
+        hvSec(
+          "Управление · АСУ.Климат",
+          ["Шлюз PDRYCB500 · линия " + a.line, "Шина RS485 щита АСУ: клемма " + a.term + " (позиция " + a.pos + " на листе 4)", "Кабель FTP cat.5e 4х2х0.5 · " + a.len],
+          "Шлюз сопоставлен с блоком по помещению: на листе 4 АСУ шлюз линии " + a.line + " стоит в " + roomTxt(a.room) + ", там же блок " + it.id + " на чертеже ОВ и точка питания " + it.id + "."
+        )
+      );
+      const br = ui.breakerById("QF30");
+      const pwr = HV_POWER[it.id];
+      out.push(hvSec("Питание · щит ЩР", [br ? "Автомат QF30 · " + ui.ratingText(br) + " · " + br.phase + " · группа K.1.12" : "Автомат QF30 · группа K.1.12", "Кабель ППГнг-(А)-HF 3x1,5 · одна группа на все четыре блока К1.1–К1.4"]));
+      actionBtn(acts, "Щит АСУ · Wiren Board 8", { href: "asu.html#WB8" }, true);
+      actionBtn(acts, "Щит ЩР · QF30", { href: "panel.html?breaker=QF30" + (pwr ? "&socket=" + encodeURIComponent(pwr) : "") });
+      if (pwr)
+        actionBtn(acts, "Точка питания на плане", () => {
+          const p = ui.byId(pwr);
+          if (!p) return;
+          if (!layers.sockets) document.querySelector('#layers [data-layer="sockets"]').click();
+          setHi({ sockets: new Set([p.id]), groups: new Set(), tech: new Set() });
+          frame([p]);
+        });
+    } else if (it.kind === "slot") {
+      h2 = "Решётка · " + it.sys;
+      sub = it.name + " · " + roomTxt(it.room);
+      kv(dl, "Решётка", it.name);
+      kv(dl, "Расход по подписи", it.flow || "уточняется");
+      kv(dl, "Кондиционер", it.sys);
+      out.push(acts, dl);
+      actionBtn(acts, "Кондиционер " + it.sys, () => openHvac(it.sys), true);
+    } else if (it.kind === "damper") {
+      h2 = it.asu ? it.asu.code : "Клапан";
+      sub = (it.fresh ? "Клапан КВК с электроприводом · приток" : "Клапан на воздуховоде вытяжки") + " · " + roomTxt(it.room);
+      kv(dl, "Тип", it.fresh ? "КВК с электроприводом (по чертежу ф100, один ф125)" : "тип в чертеже не подписан");
+      kv(dl, "Помещение", roomTxt(it.room));
+      out.push(acts, dl);
+      if (it.asu) {
+        const lines = ["Линия " + it.asu.code + " · «Клапан вент.»", "Модуль WB-MR6C v2 (XP26), выход " + it.asu.ch, "Кабель КГВВнг(А)-LS 5x1,5 · " + it.asu.len];
+        const s = hvSec("Управление · АСУ.Климат", lines, "На листе 4 модуль подписан «WB-MR6C v2 XP26»; на фасаде щита это SW26 (сопоставлено по номеру). Клапан сопоставлен с линией по помещению.");
+        if (it.asu.which) s.appendChild(pendingTag("какой из двух клапанов кухни BL.7.1, а какой BL.7.2 — уточняется"));
+        out.push(s);
+        actionBtn(acts, "Щит АСУ · SW26", { href: "asu.html#SW26" }, true);
+      } else out.push(hvSec("Управление", ["В листах АСУ линия для этого клапана не найдена."]));
+    } else {
+      h2 = "Решётка вытяжки";
+      sub = it.name + " · " + roomTxt(it.room);
+      kv(dl, "Решётка", it.name);
+      kv(dl, "Расход", "уточняется");
+      out.push(dl, ui.el("p", "fine", "В чертеже подписаны расходы 10, 25 и 45 м³/ч, но к конкретным решёткам они не привязаны."));
+    }
+    const h = ui.el("h2", null, h2);
+    h.id = "card-title";
+    t.append(h, ui.el("p", "card-sub", sub));
+    head.append(icon, t);
+    openCard(out);
+    setUrl("hvac=" + encodeURIComponent(id));
+    if (!fromTap) frameBox(it.x - 28, it.y - 25, it.x + 28, it.y + 25, 0);
+    else ensureVisible(it.x, it.y);
+  }
+
   /* ---------- boot ---------- */
+  sheet.classList.add("hide-vent", "hide-ac");
+  renderHvac();
   renderRooms();
   renderLights();
   renderTech();
@@ -811,6 +993,11 @@
     else if (query.groups) highlightGroups(query.groups.split(",").filter(Boolean), query.label);
     else if (query.appliance) openTech(query.appliance);
     else if (query.room) selectRoom(query.room);
+    const hq = new URLSearchParams(location.search);
+    (hq.get("layers") || "").split(",").forEach((k) => (k === "vent" || k === "ac") && setLayer(k, true));
+    const hid = hq.get("hvac") || hq.get("ac");
+    if (hid) openHvac(hid.replace(/^K/i, "К"));
+    applyMargins();
   }
   requestAnimationFrame(applyQuery);
 })();

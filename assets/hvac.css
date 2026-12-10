@@ -1,0 +1,38 @@
+/* Слои «Вентиляция» и «Кондиционеры» на плане (данные: assets/hvac.js) */
+.plan-page {
+  --hv-k11: #1e88e5; --hv-k12: #00897b; --hv-k13: #6d4bc4; --hv-k14: #0aa2b8;
+  --hv-freon: #d81b60; --hv-drain: #795548; --hv-fresh: #ef6c00; --hv-exh: #689f38;
+}
+#hvac { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#hvac svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sheet.hide-vent #hvac .hv-vent, .sheet.hide-ac #hvac .hv-ac { display: none; }
+.hv-net { stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.hv-duct { fill-opacity: 0.16; stroke-opacity: 0.85; }
+.hv-pipe { stroke: none; fill-opacity: 0.95; }
+.hv-c-k11 { color: var(--hv-k11); } .hv-c-k12 { color: var(--hv-k12); } .hv-c-k13 { color: var(--hv-k13); } .hv-c-k14 { color: var(--hv-k14); }
+.hv-c-freon { color: var(--hv-freon); } .hv-c-drain { color: var(--hv-drain); } .hv-c-fresh { color: var(--hv-fresh); } .hv-c-exh { color: var(--hv-exh); }
+.hv-net, .hv-it { fill: currentColor; stroke: currentColor; }
+.hv-it { pointer-events: all; cursor: pointer; fill-opacity: 0.35; stroke-width: 2; vector-effect: non-scaling-stroke; transition: fill-opacity .15s; }
+.hv-it.unit { fill-opacity: 0.5; stroke-width: 2.5; }
+.hv-it:hover, .hv-it.is-on { fill-opacity: 0.85; stroke: #c5362b; stroke-width: 3; }
+.hv-hit { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+.hv-lab { font: 700 22px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+#hvac.has-sel .hv-dimmable { opacity: 0.35; }
+#hvac.has-sel .hv-dimmable.is-sys { opacity: 1; }
+.filters .ly-v[aria-pressed="true"] { background: var(--hv-fresh); color: #fff; }
+.filters .ly-a[aria-pressed="true"] { background: var(--hv-k11); color: #fff; }
+.hv-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12.5px; line-height: 1.25;
+  background: rgba(255,255,255,.92); border-radius: 10px; padding: 6px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.12); pointer-events: auto; max-width: 760px; }
+.hv-legend[hidden] { display: none; }
+.hv-legend b { font-weight: 700; margin-right: 2px; }
+.hv-legend .sw { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hv-legend .sw i { width: 18px; height: 8px; border-radius: 2px; background: currentColor; display: inline-block; }
+.hv-legend .sw i.ln { height: 3px; }
+.hv-legend .sw i.sq { width: 10px; height: 10px; border: 2px solid currentColor; background: transparent; }
+.hv-legend .sw span { color: #333; }
+.hv-legend button.linkish { font-size: 12.5px; }
+@media (max-width: 799px) { .hv-legend { font-size: 11.5px; gap: 3px 8px; padding: 5px 8px; } }
+.card-sheet .hv-sec { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #f3f6fb; }
+.card-sheet .hv-sec h3 { margin: 0 0 6px; font-size: 14px; }
+.card-sheet .hv-sec p { margin: 4px 0; font-size: 14px; }
+.card-icon.hv-ico { font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
