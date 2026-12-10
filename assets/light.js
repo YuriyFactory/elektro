@@ -247,9 +247,14 @@ window.LIGHT = {
    },
    "fixtures": [],
    "location": "",
-   "pending": [
-    "Модель светильника уточняется"
-   ]
+   "pending": [],
+   "deviceModel": {
+    "model": "JUNG A 1520-O WW LNW",
+    "manufacturer": "JUNG",
+    "series": "A",
+    "text": "JUNG A 1520-O WW LNW (SCHUKO, альпийский белый, с LED-подсветкой)",
+    "note": "по данным владельца"
+   }
   },
   {
    "code": "Di.4.1",
@@ -507,9 +512,14 @@ window.LIGHT = {
    },
    "fixtures": [],
    "location": "",
-   "pending": [
-    "Модель светильника уточняется"
-   ]
+   "pending": [],
+   "deviceModel": {
+    "model": "JUNG A 1520-O WW LNW",
+    "manufacturer": "JUNG",
+    "series": "A",
+    "text": "JUNG A 1520-O WW LNW (SCHUKO, альпийский белый, с LED-подсветкой)",
+    "note": "по данным владельца"
+   }
   },
   {
    "code": "DL.6.1",
@@ -852,9 +862,14 @@ window.LIGHT = {
    },
    "fixtures": [],
    "location": "",
-   "pending": [
-    "Модель светильника уточняется"
-   ]
+   "pending": [],
+   "deviceModel": {
+    "model": "JUNG A 1520-O WW LNW",
+    "manufacturer": "JUNG",
+    "series": "A",
+    "text": "JUNG A 1520-O WW LNW (SCHUKO, альпийский белый, с LED-подсветкой)",
+    "note": "по данным владельца"
+   }
   },
   {
    "code": "DL.9.1",
@@ -1259,9 +1274,14 @@ window.LIGHT = {
    },
    "fixtures": [],
    "location": "",
-   "pending": [
-    "Модель светильника уточняется"
-   ]
+   "pending": [],
+   "deviceModel": {
+    "model": "JUNG A 1520-O WW LNW",
+    "manufacturer": "JUNG",
+    "series": "A",
+    "text": "JUNG A 1520-O WW LNW (SCHUKO, альпийский белый, с LED-подсветкой)",
+    "note": "по данным владельца"
+   }
   },
   {
    "code": "DL.12.1",

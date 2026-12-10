@@ -794,3 +794,6 @@ a.ext { display: inline-flex; min-height: 40px; align-items: center; color: var(
 .cab { width: min(1320px, calc(100vw - 32px)); margin-left: calc(50% - min(660px, 50vw - 16px)); }
 @media (min-width: 1000px) { .cab-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
 .cab-row-n { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+/* розетки с LED-подсветкой (JUNG A 1520-O WW LNW) — лёгкое свечение */
+.lp.backlit { filter: drop-shadow(0 0 3px rgba(255, 196, 60, 0.95)) drop-shadow(0 0 7px rgba(255, 176, 32, 0.7)); }

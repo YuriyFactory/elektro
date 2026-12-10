@@ -174,7 +174,7 @@
   function renderLights() {
     L.points.forEach((p) => {
       const g = ui.group(p.group);
-      const b = ui.el("button", "lp k-" + g.kind + (g.pending.length ? " pending" : ""));
+      const b = ui.el("button", "lp k-" + g.kind + (g.pending.length ? " pending" : "") + (g.deviceModel ? " backlit" : ""));
       b.type = "button";
       b.style.left = p.x + "%";
       b.style.top = p.y + "%";
@@ -400,7 +400,10 @@
     out.push(dl);
     if (!g.fixtures.length) {
       const dl2 = ui.el("dl", "kv");
-      kv(dl2, "Модель", "уточняется", "muted");
+      if (g.deviceModel) {
+        kv(dl2, "Модель", g.deviceModel.text);
+        if (g.deviceModel.note) kv(dl2, "Источник модели", g.deviceModel.note, "muted");
+      } else kv(dl2, "Модель", "уточняется", "muted");
       out.push(dl2);
     }
     g.fixtures.forEach((f) => {
@@ -630,7 +633,7 @@
             const g = it.g;
             dot = ui.el("i", "ldot k-" + g.kind);
             dot.innerHTML = ui.lightGlyph(g.kind);
-            const model = g.fixtures.map((f) => f.official_name || f.model).join(" + ") || "модель уточняется";
+            const model = g.fixtures.map((f) => f.official_name || f.model).join(" + ") || (g.deviceModel ? g.deviceModel.model : "модель уточняется");
             mid.append(ui.el("b", null, g.code + "  " + g.kindLabel), ui.el("small", null, model + " · " + g.qty + " на плане"));
             side.textContent = g.asu.breaker;
             if (g.pending.length) side.appendChild(ui.el("span", "tag-pending small", "уточняется"));
