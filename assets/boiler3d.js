@@ -23,7 +23,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   var controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minDistance = 4; controls.maxDistance = 46; controls.maxPolarAngle = Math.PI * 0.56;
-  var HOME = { pos: [1.2, 7.8, 28.2], target: [0.6, 5.0, 1.5] };
+  var HOME = { pos: [1.2, 8.2, 30.0], target: [0.6, 5.5, 1.5] };
   function home() { camera.position.set.apply(camera.position, HOME.pos); controls.target.set.apply(controls.target, HOME.target); controls.update(); }
   home();
 
@@ -129,7 +129,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   var blackSolid = new THREE.MeshStandardMaterial({ color: 0x131313, roughness: 0.85 });
   function W(x, y, z) { return new V3(x, y, z); }
   function PL(a) { return a.map(function (q) { return W(q[0], q[1], q[2]); }); }
-  var YTOP = 12.4, ZR = 0.35;
+  var YTOP = 13.4, ZR = 0.35;
 
   /* ---------- помещение: угол с полом и стенами ---------- */
   function noiseTex(base, spots, w, h, seams) {
@@ -144,7 +144,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   var plasterC = new THREE.MeshLambertMaterial({ map: noiseTex("#e6dfcf", 60, 512, 512, true) });
   plasterC.map.wrapS = plasterC.map.wrapT = THREE.RepeatWrapping; plasterC.map.repeat.set(4, 6);
   plasterG.map.wrapS = plasterG.map.wrapT = THREE.RepeatWrapping; plasterG.map.repeat.set(2, 3);
-  var RX = 6.5, LX = -6.5, WH = 12.6, FZ = 7.8;
+  var RX = 6.5, LX = -6.5, WH = 13.6, FZ = 7.8;
   var bwL = new THREE.Mesh(new THREE.PlaneGeometry(5.6, WH), plasterG); bwL.position.set(-3.7, WH / 2, 0); scene.add(bwL);
   var bwR = new THREE.Mesh(new THREE.PlaneGeometry(7.4, WH), plasterC); bwR.position.set(2.8, WH / 2, 0); scene.add(bwR);
   var wl = new THREE.Mesh(new THREE.PlaneGeometry(FZ, WH), plasterG); wl.rotation.y = Math.PI / 2; wl.position.set(LX, WH / 2, FZ / 2); scene.add(wl);
@@ -166,7 +166,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   function tape(cx, cz, sx, sz, rot) { var m = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.05, sz), tapeMat); m.position.set(cx, 0.32, cz); m.rotation.y = rot || 0; scene.add(m); }
 
   /* ---------- бойлер Royal Thermo Aquatec Inox (висит на стене сверху) ---------- */
-  var BX = -0.6, BR = 1.45, BH = 3.6, BYc = 8.95, BZ = 1.5, BYb = BYc - BH / 2;
+  var BX = 1.5, BR = 1.45, BH = 3.6, BYc = 8.95, BZ = 1.5, BYb = BYc - BH / 2;
   function tankProfile(r, h, cr) {
     var pts = [], i, a;
     pts.push(new THREE.Vector2(0.001, -h / 2));
@@ -188,8 +188,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   var ntc = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), darkMat); ntc.position.set(0, -0.6, BR - 0.35); boilerG.add(ntc); regMesh("ntc", ntc);
   var bl1 = label([{ t: "ROYAL THERMO", s: 54, b: true, c: "#e8e8e8" }, { t: "AQUATEC INOX", s: 40, c: "#cfcfcf" }], 1.7, 0.62, { bg: "rgba(10,10,12,.0)", border: "rgba(0,0,0,0)" });
   bl1.position.set(0.15, 0.2, BR + 0.05); bl1.material.depthTest = true; boilerG.add(bl1);
-  var bTemp = label([{ t: "Бойлер №8", s: 56, b: true }, { t: "20 °C", s: 84, b: true, c: "#b3261b" }], 1.9, 1.0); bTemp.position.set(BX, BYc + BH / 2 + 0.8, BZ + 0.4); scene.add(bTemp); bTemp.userData.last = "";
-  var PORT = { hot: -1.5, ret: -0.5, cold: 0.5 }, PZ = 1.15;
+  var bTemp = label([{ t: "Бойлер №8", s: 56, b: true }, { t: "20 °C", s: 84, b: true, c: "#b3261b" }], 1.9, 1.0); bTemp.position.set(BX, BYc + BH / 2 + 1.05, BZ + 0.4); scene.add(bTemp); bTemp.userData.last = "";
+  var PORT = { hot: 1.2, ret: 1.8, cold: 2.4 }, PZ = 1.15;
   Object.keys(PORT).forEach(function (k) { var f = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 14), brassS); f.position.set(PORT[k], BYb - 0.1, PZ); scene.add(f); });
 
   /* ---------- стояки: ОБРАТКА (слева), ГВС (в центре), ХВС (справа) ---------- */
@@ -200,15 +200,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   /* холодная: ХВС — правый стояк → гребёнка ХВС; ветка через кран №4 к бойлеру */
   pipe({ id: "cold", pts: PL([[R1, YTOP, ZR], [R1, 4.6, ZR]]), temp: T("cold"), flow: fl.coldDraw });
   pipe({ id: "cold", pts: PL([[R1, 4.6, ZR], [R1, YC, ZR], [R1, YC, ZM.cold], [MX1, YC, ZM.cold]]), temp: T("cold"), flow: fl.coldDraw, bend: 0.24 });
-  pipe({ id: "cold", pts: PL([[R1, 4.6, ZR], [R1, 4.6, PZ], [PORT.cold, 4.6, PZ], [PORT.cold, BYb - 0.1, PZ]]), temp: T("cold"), flow: fl.coldBoil, bend: 0.24 });
-  /* горячая: ГВС — средний стояк → гребёнка ГВС; из бойлера через кран №5 с левого конца */
+  pipe({ id: "cold", pts: PL([[R1, 6.6, ZR], [R1, 6.6, PZ], [PORT.cold, 6.6, PZ], [PORT.cold, BYb - 0.1, PZ]]), temp: T("cold"), flow: fl.coldBoil, bend: 0.2 });
+  /* горячая: ГВС — средний стояк → гребёнка ГВС; из бойлера через кран №5 в правый конец гребёнки ГВС (до бойлера — через кран №4) */
   pipe({ id: "city", pts: PL([[R2, YTOP, ZR], [R2, 6.3, ZR]]), temp: T("city"), flow: fl.cF });
   pipe({ id: "city", pts: PL([[R2, 6.3, ZR], [R2, YH, ZR], [R2, YH, ZM.hot], [MX1, YH, ZM.hot]]), temp: T("hot"), flow: fl.cF, bend: 0.24 });
-  pipe({ id: "boiler", pts: PL([[PORT.hot, BYb - 0.1, PZ], [PORT.hot, 4.4, PZ]]), temp: T("top"), flow: fl.bOut });
-  pipe({ id: "boiler", pts: PL([[PORT.hot, 4.4, PZ], [PORT.hot, YH, PZ], [PORT.hot, YH, ZM.hot], [MX0, YH, ZM.hot]]), temp: T("hot"), flow: fl.bOut, bend: 0.24 });
+  pipe({ id: "boiler", pts: PL([[PORT.hot, BYb - 0.1, PZ], [PORT.hot, 6.3, PZ], [-1.1, 6.3, PZ], [-1.1, YH, PZ], [-1.1, YH, ZM.hot], [MX0, YH, ZM.hot]]), temp: T("hot"), flow: fl.bOut, bend: 0.22 });
   /* обратка ГВС: гребёнка обратки → ОБРАТКА (город, кран №3) и → насос №7, кран №6 → бойлер */
   pipe({ id: "city", pts: PL([[MX1, YR, ZM.ret], [R3, YR, ZM.ret], [R3, YTOP, ZM.ret]]), temp: T("ret"), flow: fl.cF, bend: 0.24 });
-  pipe({ id: "boiler", pts: PL([[MX0, YR, ZM.ret], [PORT.ret, YR, ZM.ret], [PORT.ret, 6.95, ZM.ret], [PORT.ret, 6.95, PZ], [PORT.ret, BYb - 0.1, PZ]]), temp: T("ret"), flow: fl.bF, bend: 0.2 });
+  pipe({ id: "boiler", pts: PL([[MX0, YR, ZM.ret], [-0.6, YR, ZM.ret], [-0.6, BYb - 0.1, ZM.ret], [-0.6, BYb - 0.1, PZ], [PORT.ret, BYb - 0.1, PZ]]), temp: T("ret"), flow: fl.bF, bend: 0.2 });
 
   /* ---------- гребёнки ---------- */
   var manifolds = {};
@@ -299,14 +298,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     var ac = actuatorBody(W(6.2, a[0] + 0.36, 0.63)); [ac.box, ac.kc].forEach(function (m) { regMesh(a[1], m); }); ac.knob.rotation.z = a[2];
     var bl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), brassS); bl.position.set(6.2, a[0], 0.35); scene.add(bl);
   });
-  var lW = label([{ t: "правая стена: другие контуры", s: 34, b: true }, { t: "назначение уточняется", s: 28 }], 2.0, 0.5, { border: "#999" }); lW.position.set(5.6, 5.85, 2.4); scene.add(lW);
+  var lW = label([{ t: "правая стена: другие контуры", s: 34, b: true }, { t: "назначение уточняется", s: 28 }], 2.0, 0.5, { border: "#999" }); lW.position.set(5.7, 4.35, 2.4); scene.add(lW);
   var lWr = label([{ t: "приводы Neptun", s: 40, b: true }, { t: "назначение уточняется", s: 30 }], 1.6, 0.5, { border: "#999" }); lWr.position.set(4.8, 2.2, 2.4); scene.add(lWr);
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(5.6, 2.3, 2.4), W(6.1, 1.9, 0.7)]), new THREE.LineBasicMaterial({ color: 0x555555 })));
 
   /* ---------- расширительный бак, фильтры, манометры ---------- */
-  var exp = new THREE.Mesh(new THREE.LatheGeometry(tankProfile(0.46, 1.1, 0.3), 24), whiteMat); exp.position.set(2.0, 7.2, 0.9); scene.add(exp); regMesh("exp", exp);
-  pipe({ id: "exp", pts: PL([[2.0, 6.65, 0.9], [2.0, 6.1, 0.9], [2.0, 6.1, PZ], [PORT.cold, 6.1, PZ]]), temp: T("cold"), flow: null, bend: 0.2 });
-  var expL = label([{ t: "расш. бак", s: 60, b: true }], 0.9, 0.3); expL.position.set(2.0, 8.05, 1.6); scene.add(expL);
+  var exp = new THREE.Mesh(new THREE.LatheGeometry(tankProfile(0.46, 1.1, 0.3), 24), whiteMat); exp.position.set(3.15, 8.0, 0.9); scene.add(exp); regMesh("exp", exp);
+  pipe({ id: "exp", pts: PL([[3.15, 7.45, 0.9], [3.15, 6.6, 0.9], [3.15, 6.6, PZ], [PORT.cold, 6.6, PZ]]), temp: T("cold"), flow: null, bend: 0.2 });
+  var expL = label([{ t: "расш. бак", s: 60, b: true }], 0.9, 0.3); expL.position.set(3.3, 9.35, 1.6); scene.add(expL);
   function gauge(x, y, z, r) {
     var g = new THREE.Group(), face = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 20), whiteMat); face.rotation.x = Math.PI / 2; g.add(face);
     var rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 6, 20), new THREE.MeshPhongMaterial({ color: 0x888888 })); g.add(rim);
@@ -322,12 +321,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
   /* ---------- краны №1–6: привод Neptun, поворотная ручка за ~6 с ---------- */
   var VAL = [
-    { n: 1, x: R1, y: 7.0, z: ZR, cap: "ХВС", lx: 6.0, ly: 9.5 },
-    { n: 2, x: R2, y: 7.0, z: ZR, cap: "ГВС", lx: 4.45, ly: 9.5 },
-    { n: 3, x: R3, y: 7.0, z: ZM.ret, cap: "ОБРАТКА", lx: 2.9, ly: 9.5 },
-    { n: 4, x: 3.3, y: 4.6, z: PZ, cap: "ХВС → бойлер", lx: 4.3, ly: 4.15 },
-    { n: 5, x: PORT.hot, y: 4.4, z: PZ, cap: "ГВС ← бойлер", lx: -3.4, ly: 4.1 },
-    { n: 6, x: PORT.ret, y: 5.3, z: ZR, cap: "возврат → бойлер", lx: -2.5, ly: 6.0 }
+    { n: 1, x: R1, y: 7.0, z: ZR, cap: "ХВС", lx: 6.0, ly: 9.9 },
+    { n: 2, x: R2, y: 7.0, z: ZR, cap: "ГВС", lx: 4.45, ly: 9.9 },
+    { n: 3, x: R3, y: 7.0, z: ZM.ret, cap: "ОБРАТКА", lx: 3.15, ly: 11.0 },
+    { n: 4, x: PORT.cold, y: 6.15, z: PZ, cap: "ХВС → бойлер", lx: 4.55, ly: 6.0 },
+    { n: 5, x: -1.1, y: 4.5, z: PZ, cap: "ГВС ← бойлер", lx: -3.3, ly: 4.55 },
+    { n: 6, x: -0.6, y: 6.0, z: ZM.ret, cap: "возврат → бойлер", lx: -3.3, ly: 6.85 }
   ];
   VAL.forEach(function (v) {
     var pos = W(v.x, v.y + 0.36, v.z + 0.28); v.ac = actuatorBody(pos);
@@ -340,7 +339,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   });
 
   /* ---------- насос №7 (зелёная головка), на линии возврата в бойлер ---------- */
-  var pumpG = new THREE.Group(); pumpG.position.set(PORT.ret, 6.5, ZM.ret); scene.add(pumpG);
+  var pumpG = new THREE.Group(); pumpG.position.set(-0.6, 6.75, ZM.ret); scene.add(pumpG);
   var pvol = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.3, 24), brassS); pvol.rotation.x = Math.PI / 2; pumpG.add(pvol); regMesh("pump", pvol);
   var phead = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 24), new THREE.MeshPhongMaterial({ color: 0x0f8f7a, transparent: true, opacity: 0.38, shininess: 90, depthWrite: false })); phead.rotation.x = Math.PI / 2; phead.position.z = 0.4; phead.renderOrder = 9; pumpG.add(phead); regMesh("pump", phead);
   var imp = new THREE.Group(); imp.position.z = 0.4;
@@ -348,18 +347,18 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.34, 12), new THREE.MeshPhongMaterial({ color: 0xcccccc })); hub.rotation.x = Math.PI / 2; imp.add(hub);
   pumpG.add(imp);
   var pumpLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0x888888 })); pumpLed.position.set(0.22, 0.22, 0.68); pumpG.add(pumpLed);
-  var pumpL = label([{ t: "Насос №7", s: 100, b: true }], 1.2, 0.5, { border: "#0f8f7a" }); pumpL.position.set(-3.4, 7.4, 2.3); scene.add(pumpL);
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(-2.8, 7.4, 2.3), W(PORT.ret - 0.2, 6.5, 0.9)]), new THREE.LineBasicMaterial({ color: 0x555555 })));
+  var pumpL = label([{ t: "Насос №7", s: 100, b: true }], 1.2, 0.5, { border: "#0f8f7a" }); pumpL.position.set(-3.3, 8.2, 2.3); scene.add(pumpL);
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(-2.7, 8.2, 2.3), W(-0.6, 7.0, 0.9)]), new THREE.LineBasicMaterial({ color: 0x555555 })));
 
   /* ---------- розетка на бойлер (обычная, модель уточняется) ---------- */
-  var sockG = new THREE.Group(); sockG.position.set(-4.0, 8.2, 0.05); scene.add(sockG);
+  var sockG = new THREE.Group(); sockG.position.set(-3.6, 9.3, 0.05); scene.add(sockG);
   var sPlate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), whiteMat); sockG.add(sPlate); regMesh("socket", sPlate);
   var sFace = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 20), new THREE.MeshPhongMaterial({ color: 0xffffff })); sFace.rotation.x = Math.PI / 2; sFace.position.z = 0.06; sockG.add(sFace);
   var sLed = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9d9686 })); sLed.position.set(0.18, -0.2, 0.07); sockG.add(sLed);
   var sGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeCanvasTexture(function (c, w, h) { var g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,214,120,.95)"); g.addColorStop(1, "rgba(255,214,120,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }, 64, 64), transparent: true, depthTest: false, opacity: 0 }));
   sGlow.scale.set(0.45, 0.45, 1); sGlow.position.copy(sLed.position); sGlow.position.z = 0.12; sockG.add(sGlow);
-  var sockL = label([{ t: "Розетка на бойлер", s: 54, b: true }, { t: "модель уточняется", s: 36 }], 1.7, 0.5); sockL.position.set(-4.0, 9.0, 0.6); scene.add(sockL);
-  var cableCurve = new THREE.CatmullRomCurve3([W(-4.0, 7.95, 0.05), W(-3.8, 7.3, 0.2), W(BX - BR * 0.95, BYc - 0.6, 0.5), W(BX - BR * 0.98, BYc - 0.6, BZ)]);
+  var sockL = label([{ t: "Розетка на бойлер", s: 54, b: true }, { t: "модель уточняется", s: 36 }], 1.7, 0.5); sockL.position.set(-3.6, 10.4, 0.6); scene.add(sockL);
+  var cableCurve = new THREE.CatmullRomCurve3([W(-3.6, 9.05, 0.05), W(-2.6, 8.4, 0.2), W(BX - BR * 0.98, BYc + 0.1, 0.5), W(BX - BR * 0.98, BYc + 0.1, BZ)]);
   var cableMat = new THREE.MeshBasicMaterial({ color: 0x777777 });
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 30, 0.025, 6, false), cableMat));
   var lBo = label([{ t: "к санузлам, кухне, постирочной", s: 29, b: true }], 2.4, 0.34); lBo.position.set(-3.2, 0.9, 7.2); scene.add(lBo);
