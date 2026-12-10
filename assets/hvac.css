@@ -11,6 +11,7 @@
 .hv-pipe { stroke: none; fill-opacity: 0.95; }
 .hv-c-k11 { color: var(--hv-k11); } .hv-c-k12 { color: var(--hv-k12); } .hv-c-k13 { color: var(--hv-k13); } .hv-c-k14 { color: var(--hv-k14); }
 .hv-c-freon { color: var(--hv-freon); } .hv-c-drain { color: var(--hv-drain); } .hv-c-fresh { color: var(--hv-fresh); } .hv-c-exh { color: var(--hv-exh); }
+.hv-c-fan { color: var(--hv-fan, #2e7d32); } .hv-c-sw { color: var(--hv-sw, #7b1fa2); }
 .hv-net, .hv-it { fill: currentColor; stroke: currentColor; }
 .hv-it { pointer-events: all; cursor: pointer; fill-opacity: 0.35; stroke-width: 2; vector-effect: non-scaling-stroke; transition: fill-opacity .15s; }
 .hv-it.unit { fill-opacity: 0.5; stroke-width: 2.5; }
@@ -36,3 +37,15 @@
 .card-sheet .hv-sec h3 { margin: 0 0 6px; font-size: 14px; }
 .card-sheet .hv-sec p { margin: 4px 0; font-size: 14px; }
 .card-icon.hv-ico { font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* канальные вентиляторы и переключатель (данные пользователя) */
+.plan-page { --hv-fan: #2e7d32; --hv-sw: #7b1fa2; }
+.hv-it.fan { fill: #fff; fill-opacity: 0.92; stroke-width: 3.5; }
+.hv-ring { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; pointer-events: none; stroke: var(--hv-fan); }
+.hv-fan-blades { fill: var(--hv-fan); stroke: none; pointer-events: none; }
+.hv-it.fan:hover, .hv-it.fan.is-on { fill: #fff3f1; stroke: #c5362b; }
+.hv-it.switch { fill-opacity: 0.95; fill: #fff; stroke-width: 3; }
+.hv-sw-key { fill: currentColor; stroke: currentColor; stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hv-it.switch:hover, .hv-it.switch.is-on { fill: #f3e5f5; stroke: #c5362b; }
+.hv-lab.small { font-size: 19px; }
+.hv-legend .sw i.rnd { width: 12px; height: 12px; border-radius: 50%; }
