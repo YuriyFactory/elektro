@@ -1,301 +1,816 @@
 (function () {
   const ui = EomUI;
-  const viewport = document.getElementById("viewport");
-  const sheet = document.getElementById("sheet");
-  const pins = document.getElementById("pins");
-  const rooms = document.getElementById("rooms");
-  const banner = document.getElementById("banner");
-  const drawer = document.getElementById("drawer");
-  const drawerList = document.getElementById("drawer-list");
+  const L = window.LIGHT;
+  const $ = (id) => document.getElementById(id);
+  const viewport = $("viewport");
+  const sheet = $("sheet");
+  const pins = $("pins");
+  const lights = $("lights");
+  const techHost = $("tech");
+  const rooms = $("rooms");
+  const roomBox = $("room-box");
+  const banner = $("banner");
+  const drawer = $("drawer");
+  const drawerList = $("drawer-list");
+  const roomDrawer = $("room-drawer");
+  const card = $("card");
+  const cardBody = $("card-body");
   const BASE = 1500;
   const ASPECT = 880 / 1100;
+  const MARGIN = 16;
+  const ZMIN = 0.42;
+  const ZMAX = 3.2;
   let zoom = 1;
   let family = "all";
   let caps = false;
+  const layers = { sockets: true, lights: true, tech: true };
   const query = ui.params();
+  const isNarrow = () => viewport.clientWidth < 800;
 
+  /* ---------- geometry ---------- */
+  // room around the sheet so any corner can be scrolled out from under the HUD / card
+  function applyMargins() {
+    const hud = document.querySelector(".hud");
+    const narrow = isNarrow();
+    sheet.style.marginTop = hud.querySelector("#layers").offsetHeight + hud.querySelector("#families").offsetHeight + 30 + "px";
+    sheet.style.marginBottom = (narrow ? Math.round(viewport.clientHeight * 0.5) : 90) + "px";
+    sheet.style.marginRight = (narrow ? 16 : 430) + "px";
+    sheet.style.marginLeft = "16px";
+  }
+  const offX = () => sheet.offsetLeft;
+  const offY = () => sheet.offsetTop;
   function sheetWidth() {
     return BASE * zoom;
   }
-
   function applySize() {
     const w = sheetWidth();
     sheet.style.width = w + "px";
     sheet.style.height = w * ASPECT + "px";
+    sheet.style.setProperty("--lp", Math.max(11, Math.min(26, 12.5 * zoom)) + "px");
+    sheet.style.setProperty("--sp", Math.max(28, Math.min(44, 26 * zoom)) + "px");
     sheet.classList.toggle("show-caps", caps || zoom >= 1.9);
   }
+  // zoom keeping the sheet point under (cx, cy) [viewport client coords] in place
+  function setZoom(z, cx, cy) {
+    const vp = viewport.getBoundingClientRect();
+    if (cx == null) {
+      cx = vp.left + vp.width / 2;
+      cy = vp.top + vp.height / 2;
+    }
+    const ox = cx - vp.left;
+    const oy = cy - vp.top;
+    const old = sheetWidth();
+    const sx = viewport.scrollLeft + ox - offX();
+    const sy = viewport.scrollTop + oy - offY();
+    zoom = Math.min(ZMAX, Math.max(ZMIN, z));
+    applySize();
+    const r = sheetWidth() / old;
+    viewport.scrollLeft = sx * r + offX() - ox;
+    viewport.scrollTop = sy * r + offY() - oy;
+  }
+  function frameBox(minX, minY, maxX, maxY, pad) {
+    const vp = viewport.getBoundingClientRect();
+    const p = pad == null ? 3 : pad;
+    minX = Math.max(0, minX - p);
+    maxX = Math.min(100, maxX + p);
+    minY = Math.max(0, minY - p);
+    maxY = Math.min(100, maxY + p);
+    const fracW = Math.max(0.06, (maxX - minX) / 100);
+    const fracH = Math.max(0.06, (maxY - minY) / 100);
+    const hudH = document.querySelector(".hud").offsetHeight + 12;
+    const bottom = card.classList.contains("show") && isNarrow() ? card.offsetHeight + 8 : 70;
+    const availH = Math.max(160, vp.height - hudH - bottom);
+    const right = card.classList.contains("show") && !isNarrow() ? 424 : 0;
+    const zoomW = (vp.width - 32 - right) / (fracW * BASE);
+    const zoomH = availH / (fracH * BASE * ASPECT);
+    zoom = Math.min(ZMAX, Math.max(isNarrow() ? 1.1 : 0.6, Math.min(zoomW, zoomH)));
+    applySize();
+    const w = sheetWidth();
+    const h = w * ASPECT;
+    applyMargins();
+    let cy = ((minY + maxY) / 2 / 100) * h + offY();
+    const need = hudH + availH / 2 - cy;
+    if (need > 0) {
+      sheet.style.marginTop = offY() + need + "px";
+      cy += need;
+    }
+    const cx = ((minX + maxX) / 2 / 100) * w + offX();
+    viewport.scrollLeft = Math.max(0, cx - (vp.width - right) / 2);
+    viewport.scrollTop = Math.max(0, cy - hudH - availH / 2);
+  }
+  function frame(list) {
+    if (!list.length) return;
+    const xs = list.map((p) => p.x);
+    const ys = list.map((p) => p.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const pad = Math.max(5, Math.max(maxX - minX, maxY - minY) * 0.25 + 3);
+    frameBox(minX, minY, maxX, maxY, pad);
+  }
+  function fit() {
+    const vp = viewport.getBoundingClientRect();
+    const top = offY();
+    const fitW = (vp.width - 32) / BASE;
+    const fitH = (vp.height - top - 76) / (BASE * ASPECT);
+    zoom = isNarrow() ? Math.max(fitW, 0.9) : Math.max(ZMIN, Math.min(fitW, fitH));
+    applySize();
+    const w = sheetWidth();
+    viewport.scrollLeft = isNarrow() ? Math.max(0, offX() + w * 0.38 - vp.width / 2) : 0;
+    viewport.scrollTop = 0;
+  }
 
+  // after a tap: keep the tapped item visible between the HUD and the card
+  function ensureVisible(x, y) {
+    const vp = viewport.getBoundingClientRect();
+    const w = sheetWidth();
+    const px = offX() + (x / 100) * w - viewport.scrollLeft;
+    const py = offY() + (y / 100) * w * ASPECT - viewport.scrollTop;
+    const top = document.querySelector(".hud").offsetHeight + 24;
+    const narrow = isNarrow();
+    const bottom = vp.height - (card.classList.contains("show") && narrow ? card.offsetHeight + 24 : 80);
+    const right = vp.width - (card.classList.contains("show") && !narrow ? 440 : 24);
+    let dy = 0;
+    let dx = 0;
+    if (py > bottom || py < top) dy = py - (top + bottom) / 2;
+    if (px > right || px < 24) dx = px - right / 2;
+    if (!dx && !dy) return;
+    viewport.scrollTop += dy;
+    viewport.scrollLeft += dx;
+  }
+
+  /* ---------- render ---------- */
   function renderRooms() {
     EOM.roomsOnPlan.forEach((r) => {
-      const s = document.createElement("span");
+      const s = ui.el("span", null, r.n);
       s.style.left = r.x + "%";
       s.style.top = r.y + "%";
-      s.textContent = r.n;
       s.title = r.name;
       rooms.appendChild(s);
     });
   }
-
   function renderPins() {
     EOM.points.forEach((p) => {
       if (!p.placed) return;
-      const b = document.createElement("button");
+      const b = ui.el("button", "pin " + p.family);
       b.type = "button";
-      b.className = "pin " + p.family;
       b.style.left = p.x + "%";
       b.style.top = p.y + "%";
       b.dataset.id = p.id;
       b.dataset.family = p.family;
       b.dataset.breaker = p.breaker;
-      const label = p.circuit + ", " + ui.familyLabel(p.family) + ", " + p.name + ", " + p.breaker;
-      b.setAttribute("aria-label", label);
+      b.setAttribute("aria-label", p.circuit + ", " + ui.familyLabel(p.family) + ", " + p.name + ", " + p.breaker);
       b.innerHTML = ui.glyph(p.glyph) + '<span class="cap"></span>';
       b.querySelector(".cap").textContent = p.circuit;
-      b.addEventListener("click", () => openPoint(p));
+      b.addEventListener("click", () => {
+        openSocket(p, true);
+        ensureVisible(p.x, p.y);
+      });
       pins.appendChild(b);
     });
   }
-
-  function openPoint(p) {
-    if (!p.breaker) {
-      showBanner(p.circuit + " · цепь не читается", null);
-      return;
-    }
-    const url = "panel.html?breaker=" + encodeURIComponent(p.breaker) + "&socket=" + encodeURIComponent(p.id);
-    location.href = url;
+  function renderLights() {
+    L.points.forEach((p) => {
+      const g = ui.group(p.group);
+      const b = ui.el("button", "lp k-" + g.kind + (g.pending.length ? " pending" : ""));
+      b.type = "button";
+      b.style.left = p.x + "%";
+      b.style.top = p.y + "%";
+      b.dataset.group = g.code;
+      b.dataset.id = p.id;
+      b.setAttribute("aria-label", g.code + ", " + g.kindLabel + ", автомат АСУ " + g.asu.breaker);
+      b.innerHTML = ui.lightGlyph(g.kind) + '<span class="cap"></span>';
+      b.querySelector(".cap").textContent = g.code;
+      b.addEventListener("click", () => {
+        openLight(g.code, true);
+        ensureVisible(p.x, p.y);
+      });
+      lights.appendChild(b);
+    });
+  }
+  function renderTech() {
+    L.appliances.forEach((a) => {
+      if (a.x == null) return;
+      const b = ui.el("button", "tp");
+      b.type = "button";
+      b.style.left = a.x + "%";
+      b.style.top = a.y + "%";
+      b.dataset.id = a.id;
+      b.dataset.breaker = a.breaker;
+      b.setAttribute("aria-label", a.device + ", " + a.brand + " " + a.model + ", " + a.breaker);
+      b.innerHTML = ui.lightGlyph("tech") + '<span class="cap"></span>';
+      b.querySelector(".cap").textContent = a.brand;
+      b.addEventListener("click", () => {
+        openTech(a.id, true);
+        ensureVisible(a.x, a.y);
+      });
+      techHost.appendChild(b);
+    });
+    // spread appliances sharing one anchor a little apart
+    const seen = {};
+    techHost.querySelectorAll(".tp").forEach((b) => {
+      const k = b.style.left + b.style.top;
+      seen[k] = (seen[k] || 0) + 1;
+      if (seen[k] > 1) b.style.setProperty("--shift", (seen[k] - 1) * 1.15 + "");
+    });
   }
 
-  function showBanner(text, href, hrefLabel) {
+  /* ---------- highlight ---------- */
+  function setHi(sel) {
+    const any = !!sel;
+    pins.querySelectorAll(".pin").forEach((b) => {
+      const on = any && sel.sockets && sel.sockets.has(b.dataset.id);
+      b.classList.toggle("is-on", !!on);
+      b.classList.toggle("is-dim", any && !on);
+    });
+    lights.querySelectorAll(".lp").forEach((b) => {
+      const on = any && ((sel.groups && sel.groups.has(b.dataset.group)) || (sel.lightIds && sel.lightIds.has(b.dataset.id)));
+      b.classList.toggle("is-on", !!on);
+      b.classList.toggle("is-dim", any && !on);
+    });
+    techHost.querySelectorAll(".tp").forEach((b) => {
+      const on = any && sel.tech && sel.tech.has(b.dataset.id);
+      b.classList.toggle("is-on", !!on);
+      b.classList.toggle("is-dim", any && !on);
+    });
+  }
+  function lightPoints(codes) {
+    return L.points.filter((p) => codes.has(p.group));
+  }
+  function socketPoints(ids) {
+    return EOM.points.filter((p) => p.placed && ids.has(p.id));
+  }
+  function techPoints(ids) {
+    return L.appliances.filter((a) => a.x != null && ids.has(a.id));
+  }
+  function selFor(kind, key) {
+    const s = { sockets: new Set(), groups: new Set(), tech: new Set() };
+    if (kind === "breaker") {
+      EOM.points.forEach((p) => p.breaker === key && s.sockets.add(p.id));
+      L.appliances.forEach((a) => a.breaker === key && s.tech.add(a.id));
+    } else if (kind === "asu") {
+      ui.groupsForAsu(key).forEach((c) => s.groups.add(c));
+    } else if (kind === "groups") {
+      key.forEach((c) => s.groups.add(c));
+    } else if (kind === "room") {
+      EOM.points.forEach((p) => p.room === key && s.sockets.add(p.id));
+      L.groups.forEach((g) => g.room === key && s.groups.add(g.code));
+      L.appliances.forEach((a) => a.room === key && s.tech.add(a.id));
+    } else if (kind === "tech") {
+      const a = ui.appliance(key);
+      s.tech.add(key);
+      if (a) a.sockets.forEach((id) => s.sockets.add(id));
+    }
+    return s;
+  }
+  function focusOf(s) {
+    return [...socketPoints(s.sockets), ...lightPoints(s.groups), ...techPoints(s.tech)];
+  }
+
+  /* ---------- banner ---------- */
+  function showBanner(text, links) {
     banner.classList.add("show");
     banner.innerHTML = "";
-    const para = document.createElement("p");
-    para.textContent = text;
+    const para = ui.el("p", null, text);
     banner.appendChild(para);
-    if (href) {
-      const a = document.createElement("a");
-      a.href = href;
-      a.textContent = hrefLabel || "К автомату";
-      banner.appendChild(a);
-    }
-  }
-
-  function applyQuery() {
-    const buttons = [...pins.querySelectorAll(".pin")];
-    let focus = [];
-    if (query.socket) {
-      const p = ui.byId(query.socket);
-      if (!p) {
-        showBanner("Такой точки на чертеже нет.", "plan.html", "Весь план");
-        return;
+    const acts = ui.el("div", "acts");
+    (links || []).forEach((l) => {
+      if (l.href) {
+        const a = ui.el("a", null, l.label);
+        a.href = l.href;
+        acts.appendChild(a);
+      } else {
+        const b = ui.el("button", "linkish" + (l.ghost ? " ghost" : ""), l.label);
+        b.type = "button";
+        b.addEventListener("click", l.onClick);
+        acts.appendChild(b);
       }
-      if (!p.placed) {
-        buttons.forEach((b) => b.classList.add("is-dim"));
-        const br = ui.breakerById(p.breaker);
-        showBanner(
-          p.circuit + " · " + p.name + " · " + p.breaker + ". Точка на плане не читается.",
-          "panel.html?breaker=" + encodeURIComponent(p.breaker),
-          p.breaker
-        );
-        return;
-      }
-      buttons.forEach((b) => {
-        const on = b.dataset.id === p.id;
-        b.classList.toggle("is-on", on);
-        b.classList.toggle("is-dim", !on);
-      });
-      focus = [p];
-      const room = EOM.rooms[p.room] || "";
-      showBanner(
-        p.circuit + " · " + p.name + " · " + ui.familyLabel(p.family) + " · " + room + " · " + p.breaker,
-        "panel.html?breaker=" + encodeURIComponent(p.breaker) + "&socket=" + encodeURIComponent(p.id),
-        p.breaker
-      );
-    } else if (query.breaker) {
-      const br = ui.breakerById(query.breaker);
-      if (!br) {
-        showBanner("Такого автомата на схеме ЩР нет.", "panel.html", "Щит");
-        return;
-      }
-      const group = ui.pointsForBreaker(br.id);
-      const placed = group.filter((p) => p.placed);
-      buttons.forEach((b) => {
-        const on = b.dataset.breaker === br.id;
-        b.classList.toggle("is-on", on);
-        b.classList.toggle("is-dim", !on);
-      });
-      if (!placed.length) {
-        showBanner(br.id + " · " + br.group + " · " + br.consumer + ". Точка на плане не читается.", "panel.html?breaker=" + encodeURIComponent(br.id), "Схема");
-        return;
-      }
-      focus = placed;
-      showBanner(
-        br.id + " · " + br.group + " · " + br.consumer + " · " + placed.length + " на плане",
-        "panel.html?breaker=" + encodeURIComponent(br.id),
-        "Схема"
-      );
-    }
-    if (focus.length) requestAnimationFrame(() => frame(focus));
-  }
-
-  function frame(list) {
-    const vp = viewport.getBoundingClientRect();
-    const xs = list.map((p) => p.x);
-    const ys = list.map((p) => p.y);
-    let minX = Math.min(...xs);
-    let maxX = Math.max(...xs);
-    let minY = Math.min(...ys);
-    let maxY = Math.max(...ys);
-    const padX = Math.max(6, (maxX - minX) * 0.45 + 4);
-    const padY = Math.max(6, (maxY - minY) * 0.45 + 4);
-    minX = Math.max(0, minX - padX);
-    maxX = Math.min(100, maxX + padX);
-    minY = Math.max(0, minY - padY);
-    maxY = Math.min(100, maxY + padY);
-    const fracW = Math.max(0.08, (maxX - minX) / 100);
-    const fracH = Math.max(0.08, (maxY - minY) / 100);
-    const zoomW = (vp.width - 48) / (fracW * BASE);
-    const zoomH = (vp.height - 120) / (fracH * BASE * ASPECT);
-    zoom = Math.min(2.7, Math.max(vp.width < 800 ? 1.85 : 1.05, Math.min(zoomW, zoomH)));
-    applySize();
-    const w = sheetWidth();
-    const h = w * ASPECT;
-    const cx = ((minX + maxX) / 2 / 100) * w;
-    const cy = ((minY + maxY) / 2 / 100) * h;
-    viewport.scrollLeft = Math.max(0, cx - vp.width / 2);
-    viewport.scrollTop = Math.max(0, cy - vp.height / 2);
-  }
-
-  function fit() {
-    const vp = viewport.getBoundingClientRect();
-    const fitW = (vp.width - 28) / BASE;
-    const fitH = (vp.height - 28) / (BASE * ASPECT);
-    zoom = vp.width < 800 ? Math.max(fitW, 1.05) : Math.max(0.42, Math.min(fitW, fitH));
-    applySize();
-    const w = sheetWidth();
-    const h = w * ASPECT;
-    viewport.scrollLeft = Math.max(0, (w - vp.width) / 2 + 40);
-    viewport.scrollTop = Math.max(0, (h - vp.height) / 2);
-  }
-
-  function applyFamily() {
-    pins.querySelectorAll(".pin").forEach((b) => {
-      const hide = family !== "all" && b.dataset.family !== family;
-      b.hidden = hide;
     });
+    acts.appendChild(resetBtn());
+    banner.appendChild(acts);
+  }
+  function resetBtn() {
+    const b = ui.el("button", "linkish ghost", "Сбросить");
+    b.type = "button";
+    b.addEventListener("click", reset);
+    return b;
+  }
+  function hideBanner() {
+    banner.classList.remove("show");
+    banner.innerHTML = "";
+  }
+  function reset() {
+    applyMargins();
+    setHi(null);
+    hideBanner();
+    closeCard();
+    roomBox.classList.remove("show");
+    markRoom(null);
+    history.replaceState(null, "", "plan.html");
+    fit();
+  }
+  function setUrl(qs) {
+    history.replaceState(null, "", "plan.html" + (qs ? "?" + qs : ""));
   }
 
-  function renderDrawer() {
-    const groups = new Map();
-    EOM.points.forEach((p) => {
-      const key = p.room + "|" + (EOM.rooms[p.room] || "");
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(p);
+  /* ---------- cards ---------- */
+  function closeCard() {
+    card.classList.remove("show");
+  }
+  function kv(dl, k, v, cls) {
+    if (v == null || v === "") return;
+    const dt = ui.el("dt", null, k);
+    const dd = ui.el("dd", cls || null, String(v));
+    dl.append(dt, dd);
+  }
+  function linkRow(host, href, label) {
+    if (!href) return;
+    const a = ui.el("a", "ext", label);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    host.appendChild(a);
+  }
+  function actionBtn(host, label, fn, primary) {
+    const b = ui.el(fn && fn.href ? "a" : "button", "act" + (primary ? " primary" : ""), label);
+    if (fn && fn.href) b.href = fn.href;
+    else {
+      b.type = "button";
+      b.addEventListener("click", fn);
+    }
+    host.appendChild(b);
+    return b;
+  }
+  function openCard(nodes) {
+    cardBody.innerHTML = "";
+    nodes.forEach((n) => cardBody.appendChild(n));
+    card.classList.add("show");
+    card.scrollTop = 0;
+    drawer.classList.remove("show");
+    roomDrawer.classList.remove("show");
+  }
+  function pendingTag(text) {
+    return ui.el("span", "tag-pending", text || "уточняется");
+  }
+
+  function openLight(code, fromTap) {
+    const g = ui.group(code);
+    if (!g) return;
+    const s = selFor("groups", [code]);
+    setHi(s);
+    hideBanner();
+    const head = ui.el("div", "card-head");
+    const icon = ui.el("span", "card-icon lp-ico k-" + g.kind);
+    icon.innerHTML = ui.lightGlyph(g.kind);
+    const t = ui.el("div");
+    const h = ui.el("h2", null, g.code);
+    h.id = "card-title";
+    const sub = ui.el("p", "card-sub", g.kindLabel + " · п. " + g.room + " " + ui.roomName(g.room));
+    t.append(h, sub);
+    head.append(icon, t);
+    const out = [head];
+    if (g.pending.length) {
+      const pd = ui.el("div", "pending-box");
+      pd.appendChild(pendingTag());
+      g.pending.forEach((x) => pd.appendChild(ui.el("p", null, x)));
+      out.push(pd);
+    }
+    // ASU block — the breaker this fixture hangs on
+    const asu = ui.el("div", "asu-box");
+    const bt = ui.el("button", "asu-qf");
+    bt.type = "button";
+    bt.innerHTML = '<small>Автомат АСУ</small><b></b><span></span>';
+    bt.querySelector("b").textContent = g.asu.breaker;
+    bt.querySelector("span").textContent = [g.asu.rating, g.asu.phase].filter(Boolean).join(" · ");
+    bt.addEventListener("click", () => (location.href = "asu.html?breaker=" + encodeURIComponent(g.asu.breaker) + "&group=" + encodeURIComponent(g.code)));
+    const ch = ui.el("div", "asu-ch");
+    ch.innerHTML = "<small>Канал АСУ</small><b></b><span></span>";
+    ch.querySelector("b").textContent = g.asu.channel || "—";
+    ch.querySelector("span").textContent = g.asu.module + (g.asu.supply ? " · питание модуля " + g.asu.supply : "");
+    asu.append(bt, ch);
+    out.push(asu);
+    const dl = ui.el("dl", "kv");
+    kv(dl, "Количество", g.qtyText);
+    kv(dl, "Расположение", g.location);
+    kv(dl, "Кабель", g.cable);
+    if (g.asu.basis) kv(dl, "Примечание", g.asu.basis);
+    out.push(dl);
+    if (!g.fixtures.length) {
+      const dl2 = ui.el("dl", "kv");
+      kv(dl2, "Модель", "уточняется", "muted");
+      out.push(dl2);
+    }
+    g.fixtures.forEach((f) => {
+      const box = ui.el("section", "fx");
+      box.appendChild(ui.el("h3", null, (f.official_name || f.model || "Светильник") + (f.qty_user ? " · " + f.qty_user + " шт." : "")));
+      const d = ui.el("dl", "kv");
+      kv(d, "Модель", f.model);
+      kv(d, "Производитель", f.manufacturer || "не указан");
+      kv(d, "Артикул", f.article || "не указан");
+      kv(d, "Тип", f.kind);
+      kv(d, "Мощность", f.power || "не указана");
+      kv(d, "Световой поток", f.luminous_flux);
+      kv(d, "Лампа", f.lamp);
+      kv(d, "Цвет. температура", f.cct || "не указана");
+      kv(d, "CRI", f.cri || "не указан");
+      kv(d, "Угол", f.beam || "не указан");
+      kv(d, "IP", f.ip || "не указан");
+      kv(d, "DALI / драйвер", f.driver || (g.asu.moduleId === "DALI" ? "управление по DALI (канал " + g.asu.channel + ")" : "диммирование модулем " + (g.asu.module || "")));
+      kv(d, "Монтажный вырез", f.cutout);
+      kv(d, "Размер", f.size);
+      kv(d, "Отделка", f.finish);
+      kv(d, "Уточнение", f.user_clarification);
+      box.appendChild(d);
+      if (f.url) linkRow(box, f.url, "Страница на сайте " + (f.manufacturer || "производителя") + " ↗");
+      if (f.unclear && f.unclear.length) box.appendChild(ui.el("p", "fine", "В исходных данных нет: " + f.unclear.join("; ")));
+      out.push(box);
     });
-    const order = [...groups.keys()].sort((a, b) => Number(a.split("|")[0]) - Number(b.split("|")[0]));
-    order.forEach((key) => {
-      const [num, name] = key.split("|");
-      const h = document.createElement("div");
-      h.className = "group-label";
-      h.textContent = num + " · " + name;
-      drawerList.appendChild(h);
-      groups.get(key).forEach((p) => {
-        const btn = document.createElement("button");
+    const acts = ui.el("div", "card-acts");
+    actionBtn(acts, "Показать на щите АСУ", { href: "asu.html?breaker=" + encodeURIComponent(g.asu.breaker) + "&group=" + encodeURIComponent(g.code) }, true);
+    actionBtn(acts, "Все светильники " + g.asu.breaker, () => highlightAsu(g.asu.breaker, true));
+    out.splice(1, 0, acts);
+    openCard(out);
+    setUrl("group=" + encodeURIComponent(code));
+    if (!fromTap) frame(lightPoints(s.groups));
+  }
+
+  function openTech(id, fromTap) {
+    const a = ui.appliance(id);
+    if (!a) return;
+    const s = selFor("tech", id);
+    setHi(s);
+    hideBanner();
+    const head = ui.el("div", "card-head");
+    const icon = ui.el("span", "card-icon tech-ico");
+    icon.innerHTML = ui.lightGlyph("tech");
+    const t = ui.el("div");
+    const h = ui.el("h2", null, a.device);
+    h.id = "card-title";
+    t.append(h, ui.el("p", "card-sub", a.brand + " · п. " + a.room + " " + ui.roomName(a.room)));
+    head.append(icon, t);
+    const out = [head];
+    const acts = ui.el("div", "card-acts");
+    if (a.breaker) actionBtn(acts, "Показать на щите ЩР · " + a.breaker, { href: "panel.html?breaker=" + encodeURIComponent(a.breaker) + "&appliance=" + encodeURIComponent(a.id) }, true);
+    out.push(acts);
+    const dl = ui.el("dl", "kv");
+    kv(dl, "Бренд", a.brand);
+    kv(dl, "Модель", a.model);
+    kv(dl, "Артикул", a.article);
+    kv(dl, "Мощность", a.power);
+    kv(dl, "Группа ЩР", a.circuit || "без электропитания");
+    kv(dl, "Розетки", a.sockets.length ? a.sockets.join(", ") + (a.sockets.length > 1 ? " (общая группа, конкретная розетка не указана)" : "") : a.circuit ? "точка на плане не читается" : "");
+    kv(dl, "Автомат ЩР", a.breakerText);
+    kv(dl, "Привязка", a.match);
+    out.push(dl);
+    const links = ui.el("div", "links");
+    linkRow(links, a.manual, "Инструкция ↗");
+    linkRow(links, a.product, "Страница продукта ↗");
+    linkRow(links, a.service, "Сервис ↗");
+    out.push(links);
+    if (a.manualNote) out.push(ui.el("p", "fine", a.manualNote));
+    openCard(out);
+    setUrl("appliance=" + encodeURIComponent(id));
+    if (!fromTap) frame(focusOf(s));
+  }
+
+  function openSocket(p, fromTap) {
+    const s = { sockets: new Set([p.id]), groups: new Set(), tech: new Set(L.appliances.filter((a) => a.sockets.includes(p.id) || (a.anchor === p.id)).map((a) => a.id)) };
+    setHi(s);
+    hideBanner();
+    const head = ui.el("div", "card-head");
+    const icon = ui.el("span", "card-icon sock-ico " + p.family);
+    icon.innerHTML = ui.glyph(p.glyph);
+    const t = ui.el("div");
+    const h = ui.el("h2", null, p.circuit);
+    h.id = "card-title";
+    t.append(h, ui.el("p", "card-sub", p.name + " · " + ui.familyLabel(p.family) + " · п. " + p.room + " " + ui.roomName(p.room)));
+    head.append(icon, t);
+    const acts = ui.el("div", "card-acts");
+    if (p.breaker) actionBtn(acts, "Показать на щите ЩР · " + p.breaker, { href: "panel.html?breaker=" + encodeURIComponent(p.breaker) + "&socket=" + encodeURIComponent(p.id) }, true);
+    if (p.breaker) actionBtn(acts, "Все точки " + p.breaker, () => highlightBreaker(p.breaker));
+    const dl = ui.el("dl", "kv");
+    const br = ui.breakerById(p.breaker);
+    kv(dl, "Автомат ЩР", br ? br.id + " · " + ui.ratingText(br) + " · " + br.phase : p.breaker || "цепь не читается");
+    if (p.callout) kv(dl, "Выноска", p.callout);
+    const tech = L.appliances.filter((a) => a.circuit && p.circuit === a.circuit);
+    if (tech.length) kv(dl, "Техника на группе", tech.map((a) => a.device + " " + a.brand).join("; "));
+    openCard([head, acts, dl]);
+    setUrl("socket=" + encodeURIComponent(p.id));
+    if (!fromTap) frame([p]);
+  }
+
+  /* ---------- selections from links ---------- */
+  function highlightBreaker(id) {
+    const br = ui.breakerById(id);
+    if (!br) {
+      showBanner("Такого автомата на схеме ЩР нет.", [{ href: "panel.html", label: "Щит ЩР" }]);
+      return;
+    }
+    closeCard();
+    const s = selFor("breaker", br.id);
+    setHi(s);
+    const f = focusOf(s);
+    const tech = L.appliances.filter((a) => a.breaker === br.id);
+    let text = br.id + " · " + br.group + " · " + br.consumer;
+    if (tech.length) text += " · техника: " + tech.map((a) => a.device).join(", ");
+    if (!f.length) text += ". Точка на плане не читается.";
+    else text += " · " + socketPoints(s.sockets).length + " на плане";
+    showBanner(text, [{ href: "panel.html?breaker=" + encodeURIComponent(br.id), label: "Схема" }]);
+    setUrl("breaker=" + encodeURIComponent(br.id));
+    if (f.length) frame(f);
+  }
+  function highlightAsu(id, keepCard) {
+    const b = ui.asuBreaker(id);
+    if (!b) {
+      showBanner("Такого автомата на схеме АСУ нет.", [{ href: "asu.html", label: "Щит АСУ" }]);
+      return;
+    }
+    if (!keepCard) closeCard();
+    else closeCard();
+    const s = selFor("asu", b.id);
+    setHi(s);
+    const n = lightPoints(s.groups).length;
+    let text = b.id + " (АСУ) · " + [b.type, b.rating].join(" ") + " · " + b.consumer + (b.room ? " · п. " + b.room + " " + ui.roomName(b.room) : "");
+    if (b.feeds && b.feeds.length) text += " · питает модуль: " + b.feeds.length + " групп";
+    text += n ? " · " + n + " светильников на плане" : " · светильников на плане нет";
+    showBanner(text, [{ href: "asu.html?breaker=" + encodeURIComponent(b.id), label: "Щит АСУ" }]);
+    setUrl("asu=" + encodeURIComponent(b.id));
+    if (n) frame(lightPoints(s.groups));
+  }
+  function highlightGroups(codes, label) {
+    closeCard();
+    const s = selFor("groups", codes);
+    setHi(s);
+    const n = lightPoints(s.groups).length;
+    showBanner((label ? label + " · " : "") + codes.join(", ") + " · " + n + " светильников на плане", [{ href: "asu.html", label: "Щит АСУ" }]);
+    if (n) frame(lightPoints(s.groups));
+  }
+
+  /* ---------- rooms ---------- */
+  function markRoom(n) {
+    $("room-list").querySelectorAll(".row").forEach((r) => r.classList.toggle("is-sel", r.dataset.room === n));
+  }
+  function selectRoom(n) {
+    const r = L.rooms[n];
+    if (!r) return;
+    closeCard();
+    roomDrawer.classList.remove("show");
+    $("rooms-toggle").setAttribute("aria-expanded", "false");
+    const s = selFor("room", n);
+    setHi(s);
+    const [x1, y1, x2, y2] = r.box;
+    roomBox.style.left = x1 + "%";
+    roomBox.style.top = y1 + "%";
+    roomBox.style.width = x2 - x1 + "%";
+    roomBox.style.height = y2 - y1 + "%";
+    roomBox.classList.add("show");
+    markRoom(n);
+    const shr = ui.shrBreakersForRoom(n);
+    const asu = ui.asuBreakersForRoom(n);
+    const nl = lightPoints(s.groups).length;
+    const text = "п. " + n + " · " + r.name + " · свет " + nl + " · розетки " + socketPoints(s.sockets).length + " · техника " + s.tech.size;
+    showBanner(text, [
+      { href: "panel.html?room=" + n, label: "Щит ЩР" },
+      { href: "asu.html?room=" + n, label: "Щит АСУ" },
+    ]);
+    const det = ui.el("small", "brk", "Автоматы ЩР: " + (shr.join(", ") || "—") + " · АСУ: " + (asu.join(", ") || "—"));
+    banner.querySelector("p").appendChild(det);
+    setUrl("room=" + n);
+    frameBox(x1, y1, x2, y2, 1.5);
+  }
+  function renderRoomList() {
+    const host = $("room-list");
+    Object.keys(L.rooms)
+      .sort((a, b) => Number(a) - Number(b))
+      .forEach((n) => {
+        const r = L.rooms[n];
+        const s = selFor("room", n);
+        const btn = ui.el("button", "row");
         btn.type = "button";
-        btn.className = "row";
-        const dot = document.createElement("i");
-        dot.className = "dot " + p.family;
-        const mid = document.createElement("span");
-        const title = document.createElement("b");
-        title.textContent = p.circuit + "  " + p.name;
-        const sub = document.createElement("small");
-        sub.textContent = ui.familyLabel(p.family) + (p.callout ? " · " + p.callout : "") + " · " + p.breaker;
-        mid.append(title, document.createElement("br"), sub);
-        const side = document.createElement("em");
-        if (!p.placed) {
-          side.className = "missing";
-          side.textContent = "точка на плане не читается";
-        } else {
-          side.textContent = p.breaker;
-        }
-        btn.append(dot, mid, side);
-        btn.addEventListener("click", () => openPoint(p));
-        drawerList.appendChild(btn);
+        btn.dataset.room = n;
+        const num = ui.el("i", "num", n);
+        const mid = ui.el("span");
+        mid.append(ui.el("b", null, r.name), ui.el("small", null, "свет " + lightPoints(s.groups).length + " · розетки " + socketPoints(s.sockets).length + " · техника " + s.tech.size));
+        btn.append(num, mid, ui.el("em", null, "›"));
+        btn.addEventListener("click", () => selectRoom(n));
+        host.appendChild(btn);
       });
-    });
   }
 
-  document.getElementById("zoom-in").addEventListener("click", () => {
-    zoom = Math.min(2.8, zoom * 1.25);
-    applySize();
-  });
-  document.getElementById("zoom-out").addEventListener("click", () => {
-    zoom = Math.max(0.45, zoom / 1.25);
-    applySize();
-  });
-  document.getElementById("zoom-fit").addEventListener("click", fit);
-  document.getElementById("caps").addEventListener("click", (ev) => {
+  /* ---------- list drawer ---------- */
+  function renderDrawer() {
+    const byRoom = {};
+    const add = (n, item) => (byRoom[n] = byRoom[n] || []).push(item);
+    EOM.points.forEach((p) => add(p.room, { t: "s", p }));
+    L.groups.forEach((g) => add(g.room, { t: "l", g }));
+    L.appliances.forEach((a) => add(a.room, { t: "a", a }));
+    Object.keys(byRoom)
+      .sort((a, b) => Number(a) - Number(b))
+      .forEach((n) => {
+        drawerList.appendChild(ui.el("div", "group-label", n + " · " + (ui.roomName(n) || "")));
+        byRoom[n].forEach((it) => {
+          const btn = ui.el("button", "row");
+          btn.type = "button";
+          const mid = ui.el("span");
+          const side = ui.el("em");
+          let dot;
+          if (it.t === "s") {
+            const p = it.p;
+            dot = ui.el("i", "dot " + p.family);
+            mid.append(ui.el("b", null, p.circuit + "  " + p.name), ui.el("small", null, ui.familyLabel(p.family) + (p.callout ? " · " + p.callout : "") + " · " + p.breaker));
+            if (!p.placed) {
+              side.className = "missing";
+              side.textContent = "точка на плане не читается";
+            } else side.textContent = p.breaker;
+            btn.addEventListener("click", () => (p.placed ? openSocket(p) : highlightBreaker(p.breaker)));
+          } else if (it.t === "l") {
+            const g = it.g;
+            dot = ui.el("i", "ldot k-" + g.kind);
+            dot.innerHTML = ui.lightGlyph(g.kind);
+            const model = g.fixtures.map((f) => f.official_name || f.model).join(" + ") || "модель уточняется";
+            mid.append(ui.el("b", null, g.code + "  " + g.kindLabel), ui.el("small", null, model + " · " + g.qty + " на плане"));
+            side.textContent = g.asu.breaker;
+            if (g.pending.length) side.appendChild(ui.el("span", "tag-pending small", "уточняется"));
+            btn.addEventListener("click", () => openLight(g.code));
+          } else {
+            const a = it.a;
+            dot = ui.el("i", "ldot tech");
+            dot.innerHTML = ui.lightGlyph("tech");
+            mid.append(ui.el("b", null, a.device), ui.el("small", null, a.brand + " " + a.model + (a.x == null ? " · на плане без значка" : "")));
+            side.textContent = a.breaker || "—";
+            btn.addEventListener("click", () => openTech(a.id));
+          }
+          btn.append(dot, mid, side);
+          drawerList.appendChild(btn);
+        });
+      });
+  }
+
+  /* ---------- controls ---------- */
+  $("zoom-in").addEventListener("click", () => setZoom(zoom * 1.3));
+  $("zoom-out").addEventListener("click", () => setZoom(zoom / 1.3));
+  $("zoom-fit").addEventListener("click", fit);
+  $("caps").addEventListener("click", (ev) => {
     caps = !caps;
     ev.currentTarget.setAttribute("aria-pressed", caps ? "true" : "false");
     applySize();
   });
-  document.getElementById("list-toggle").addEventListener("click", () => {
+  $("list-toggle").addEventListener("click", () => {
+    roomDrawer.classList.remove("show");
+    closeCard();
     const open = drawer.classList.toggle("show");
-    document.getElementById("list-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+    $("list-toggle").setAttribute("aria-expanded", open ? "true" : "false");
   });
-  document.querySelectorAll(".filters button").forEach((btn) => {
+  $("rooms-toggle").addEventListener("click", () => {
+    drawer.classList.remove("show");
+    closeCard();
+    const open = roomDrawer.classList.toggle("show");
+    $("rooms-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.querySelectorAll("[data-close]").forEach((b) =>
+    b.addEventListener("click", () => {
+      $(b.dataset.close).classList.remove("show");
+      if (b.dataset.close === "card") {
+        setHi(null);
+        setUrl("");
+      }
+    })
+  );
+  document.querySelectorAll("#families button").forEach((btn) => {
     btn.addEventListener("click", () => {
       family = btn.dataset.family;
-      document.querySelectorAll(".filters button").forEach((b) => {
-        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      });
-      applyFamily();
+      document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      pins.querySelectorAll(".pin").forEach((b) => (b.hidden = family !== "all" && b.dataset.family !== family));
     });
   });
+  document.querySelectorAll("#layers [data-layer]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.layer;
+      layers[k] = !layers[k];
+      btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
+      sheet.classList.toggle("hide-" + k, !layers[k]);
+      $("families").style.visibility = layers.sockets ? "" : "hidden";
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeCard();
+      drawer.classList.remove("show");
+      roomDrawer.classList.remove("show");
+    }
+  });
 
+  /* ---------- touch: pan + pinch (pointer events, works on iOS Safari) ---------- */
   const pointers = new Map();
   let pinch = null;
+  let dragged = false;
+  const UI_SEL = ".hud, .tools, .drawer, .card-sheet, .list-fab";
   viewport.addEventListener("pointerdown", (ev) => {
-    if (ev.target.closest(".tools, .filters, .banner, .drawer, .pin, .list-fab")) return;
-    viewport.setPointerCapture(ev.pointerId);
-    pointers.set(ev.pointerId, {
-      x: ev.clientX,
-      y: ev.clientY,
-      sx: viewport.scrollLeft,
-      sy: viewport.scrollTop,
-    });
+    if (ev.target.closest(UI_SEL)) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (pointers.size === 0) dragged = false;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, sx: viewport.scrollLeft, sy: viewport.scrollTop });
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom };
+      dragged = true;
     }
   });
   viewport.addEventListener("pointermove", (ev) => {
     const rec = pointers.get(ev.pointerId);
     if (!rec) return;
-    if (pointers.size === 1) {
-      viewport.scrollLeft = rec.sx - (ev.clientX - rec.x);
-      viewport.scrollTop = rec.sy - (ev.clientY - rec.y);
-      return;
-    }
     rec.x = ev.clientX;
     rec.y = ev.clientY;
+    if (pointers.size === 1) {
+      if (Math.hypot(rec.x - rec.x0, rec.y - rec.y0) > 6) dragged = true;
+      if (dragged) {
+        viewport.scrollLeft = rec.sx - (rec.x - rec.x0);
+        viewport.scrollTop = rec.sy - (rec.y - rec.y0);
+      }
+      return;
+    }
     if (pinch) {
       const [a, b] = [...pointers.values()];
       const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-      zoom = Math.min(2.8, Math.max(0.45, pinch.zoom * (dist / pinch.dist)));
-      applySize();
+      setZoom(pinch.zoom * (dist / pinch.dist), (a.x + b.x) / 2, (a.y + b.y) / 2);
     }
   });
   function endPointer(ev) {
+    if (!pointers.has(ev.pointerId)) return;
     pointers.delete(ev.pointerId);
     if (pointers.size < 2) pinch = null;
+    // re-anchor the remaining finger so panning continues without a jump
+    pointers.forEach((r) => {
+      r.x0 = r.x;
+      r.y0 = r.y;
+      r.sx = viewport.scrollLeft;
+      r.sy = viewport.scrollTop;
+    });
   }
   viewport.addEventListener("pointerup", endPointer);
   viewport.addEventListener("pointercancel", endPointer);
+  viewport.addEventListener("pointerleave", (ev) => ev.pointerType === "mouse" && endPointer(ev));
+  // a drag must not count as a tap on a pin
+  viewport.addEventListener(
+    "click",
+    (ev) => {
+      if (dragged && !ev.target.closest(UI_SEL)) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        dragged = false;
+      }
+    },
+    true
+  );
+  viewport.addEventListener(
+    "wheel",
+    (ev) => {
+      if (!ev.ctrlKey) return;
+      ev.preventDefault();
+      setZoom(zoom * Math.exp(-ev.deltaY * 0.01), ev.clientX, ev.clientY);
+    },
+    { passive: false }
+  );
+  ["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));
 
+  /* ---------- boot ---------- */
   renderRooms();
+  renderLights();
+  renderTech();
   renderPins();
   renderDrawer();
+  renderRoomList();
+  applyMargins();
   applySize();
-  if (query.socket || query.breaker) applyQuery();
-  else fit();
+  window.addEventListener("resize", () => {
+    applyMargins();
+    applySize();
+  });
+  fit();
+
+  function applyQuery() {
+    if (query.socket) {
+      const p = ui.byId(query.socket);
+      if (!p) return showBanner("Такой точки на чертеже нет.", [{ href: "plan.html", label: "Весь план" }]);
+      if (!p.placed) {
+        setHi({ sockets: new Set(), groups: new Set(), tech: new Set() });
+        return showBanner(p.circuit + " · " + p.name + " · " + p.breaker + ". Точка на плане не читается.", [
+          { href: "panel.html?breaker=" + encodeURIComponent(p.breaker), label: p.breaker },
+        ]);
+      }
+      const s = { sockets: new Set([p.id]), groups: new Set(), tech: new Set() };
+      setHi(s);
+      showBanner(p.circuit + " · " + p.name + " · " + ui.familyLabel(p.family) + " · " + ui.roomName(p.room) + " · " + p.breaker, [
+        { href: "panel.html?breaker=" + encodeURIComponent(p.breaker) + "&socket=" + encodeURIComponent(p.id), label: p.breaker },
+      ]);
+      frame([p]);
+    } else if (query.breaker) highlightBreaker(query.breaker);
+    else if (query.asu) highlightAsu(query.asu);
+    else if (query.group) openLight(query.group);
+    else if (query.groups) highlightGroups(query.groups.split(",").filter(Boolean), query.label);
+    else if (query.appliance) openTech(query.appliance);
+    else if (query.room) selectRoom(query.room);
+  }
+  requestAnimationFrame(applyQuery);
 })();

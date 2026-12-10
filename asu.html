@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Щит АСУ · квартира 80</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="brand-k">ЩА</span>
+      <span>
+        <strong>Щит АСУ</strong>
+        <small>Освещение, Wiren Board</small>
+      </span>
+    </a>
+    <nav>
+      <a href="plan.html">План</a>
+      <a href="panel.html">Щит ЩР</a>
+      <a href="asu.html" aria-current="page">Щит АСУ</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <h1>Схема щита АСУ</h1>
+    <p class="lead" id="cabinet"></p>
+    <p class="legend-row">
+      <span class="sw" style="color:var(--l-dl)">● линия освещения</span>
+      <span class="sw" style="color:#9a958b">● шторы, отопление, прочее</span>
+      <span class="sw"><span class="tag-pending small" style="margin:0">уточняется</span> позиция не решена (модель или количество)</span>
+    </p>
+    <p class="lead" id="from-note" hidden></p>
+    <h2 style="font-size:18px;margin:8px 0 8px">Модули Wiren Board и каналы</h2>
+    <p class="lead" style="font-size:14px;margin-bottom:10px">Нажмите на канал — на плане подсветятся его светильники.</p>
+    <div class="modules" id="modules"></div>
+    <h2 style="font-size:18px;margin:8px 0 8px">Автоматы SD0, QF0.1–QF63</h2>
+    <p class="lead" style="font-size:14px;margin-bottom:10px">Нажмите на автомат — на плане подсветятся светильники, которые он питает.</p>
+    <ol class="lines" id="lines"></ol>
+    <details class="note">
+      <summary>Примечания по листам АСУ</summary>
+      <div id="notes"></div>
+    </details>
+  </main>
+  <script src="assets/data.js"></script>
+  <script src="assets/light.js"></script>
+  <script src="assets/ui.js"></script>
+  <script src="assets/asu.js"></script>
+</body>
+</html>

@@ -2,8 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>План · квартира 80</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/app.css">
 </head>
 <body class="plan-page">
@@ -12,41 +13,64 @@
       <span class="brand-k">ЩР</span>
       <span>
         <strong>План 1 этажа</strong>
-        <small>Розетки и силовые точки</small>
+        <small>Розетки, свет, техника</small>
       </span>
     </a>
     <nav>
       <a href="plan.html" aria-current="page">План</a>
       <a href="panel.html">Щит ЩР</a>
+      <a href="asu.html">Щит АСУ</a>
     </nav>
   </header>
+  <div class="stage" id="stage">
   <div class="viewport" id="viewport">
     <div class="sheet" id="sheet">
       <img src="assets/plan-grey.png" alt="План квартиры, 1 этаж, серая подложка с чертежа">
+      <div class="room-box" id="room-box"></div>
       <div class="rooms" id="rooms"></div>
+      <div id="lights"></div>
+      <div id="tech"></div>
       <div id="pins"></div>
     </div>
+  </div>
     <div class="hud">
-      <div class="filters">
-        <button type="button" data-family="all" aria-pressed="true">Все</button>
+      <div class="filters" id="layers">
+        <button type="button" class="ly-s" data-layer="sockets" aria-pressed="true">Розетки</button>
+        <button type="button" class="ly-l" data-layer="lights" aria-pressed="true">Свет</button>
+        <button type="button" class="ly-t" data-layer="tech" aria-pressed="true">Техника</button>
+        <button type="button" class="ly-r" id="rooms-toggle" aria-expanded="false">Помещения</button>
+      </div>
+      <div class="filters sub" id="families">
+        <button type="button" data-family="all" aria-pressed="true">Все розетки</button>
         <button type="button" class="hh" data-family="household" aria-pressed="false">Бытовые</button>
         <button type="button" class="pw" data-family="power" aria-pressed="false">Силовые</button>
       </div>
       <div class="banner" id="banner"></div>
     </div>
-    <button type="button" class="list-fab" id="list-toggle" aria-expanded="false">Список точек</button>
+    <button type="button" class="list-fab" id="list-toggle" aria-expanded="false">Список</button>
     <div class="tools">
       <button type="button" id="zoom-in" aria-label="Крупнее">+</button>
       <button type="button" id="zoom-out" aria-label="Мельче">−</button>
       <button type="button" id="zoom-fit" aria-label="Весь план">⌂</button>
-      <button type="button" id="caps" aria-pressed="false" aria-label="Подписи цепей">Аа</button>
+      <button type="button" id="caps" aria-pressed="false" aria-label="Подписи">Аа</button>
     </div>
     <div class="drawer" id="drawer">
-      <h2>Все точки</h2>
+      <button type="button" class="sheet-close" data-close="drawer" aria-label="Закрыть">×</button>
+      <h2 id="drawer-title">Все точки</h2>
       <div id="drawer-list"></div>
+    </div>
+    <div class="drawer" id="room-drawer">
+      <button type="button" class="sheet-close" data-close="room-drawer" aria-label="Закрыть">×</button>
+      <h2>Помещения</h2>
+      <div id="room-list"></div>
+    </div>
+    <div class="card-sheet" id="card" role="dialog" aria-modal="false" aria-labelledby="card-title">
+      <button type="button" class="sheet-close" data-close="card" aria-label="Закрыть карточку">×</button>
+      <div id="card-body"></div>
     </div>
   </div>
   <script src="assets/data.js"></script>
+  <script src="assets/light.js"></script>
   <script src="assets/ui.js"></script>
   <script src="assets/plan.js"></script>
 </body>

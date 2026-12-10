@@ -9,7 +9,21 @@
     const p = ui.byId(query.socket);
     if (p) active = p.breaker;
   }
+  if (query.appliance && !active) {
+    const a = ui.appliance(query.appliance);
+    if (a) active = a.breaker;
+  }
   if (active) active = active.toUpperCase();
+  const roomSet = new Set(query.room ? ui.shrBreakersForRoom(query.room) : []);
+  if (query.room) {
+    note.hidden = false;
+    note.textContent = "Помещение п. " + query.room + " · " + ui.roomName(query.room) + ": автоматы ЩР " + ([...roomSet].join(", ") || "—") + ".";
+  }
+  if (query.appliance) {
+    const a = ui.appliance(query.appliance);
+    note.hidden = false;
+    note.textContent = a ? "С техники: " + a.device + " · " + a.brand + " " + a.model + " · " + (a.breakerText || "без автомата") : "Техника из ссылки не найдена.";
+  }
 
   if (query.socket) {
     const p = ui.byId(query.socket);
@@ -29,6 +43,7 @@
     btn.className = "line " + (b.group.startsWith("R.") ? "household" : "power");
     btn.dataset.id = b.id;
     if (active === b.id) btn.classList.add("is-on");
+    if (roomSet.has(b.id)) btn.classList.add("is-room");
     const qf = document.createElement("span");
     qf.className = "qf";
     qf.textContent = b.id;
@@ -40,12 +55,19 @@
     mid.textContent = b.group + " · " + b.system + " · " + b.consumer;
     const low = document.createElement("span");
     low.textContent =
-      "п. " + b.roomNo + " · " + b.room + " · " + b.count + " · " + b.cable + " · " + b.length +
+      "п. " + b.roomNo + " · " + b.room + " · " + b.cable + " · " + b.length +
       " · " + b.power + " · " + b.current + " · " + b.tail + " " + b.mount;
     body.append(title, mid, low);
+    const tech = ui.appliancesForBreaker(b.id);
+    if (tech.length) {
+      const t = document.createElement("span");
+      t.className = "tech";
+      t.textContent = "Техника: " + tech.map((a) => a.device + " " + a.brand + " " + a.model).join("; ");
+      body.appendChild(t);
+    }
     btn.append(qf, body);
     const label = b.id + ", " + ui.ratingText(b) + ", " + b.group + ", " + b.consumer;
-    btn.setAttribute("aria-label", label + ". Показать точки на плане");
+    btn.setAttribute("aria-label", label + (tech.length ? ", техника: " + tech.map((a) => a.device).join(", ") : "") + ". Показать точки на плане");
     btn.addEventListener("click", () => {
       location.href = "plan.html?breaker=" + encodeURIComponent(b.id);
     });
@@ -80,7 +102,7 @@
   spare.textContent = "Резерв";
   peHost.appendChild(spare);
 
-  const on = list.querySelector(".is-on");
+  const on = list.querySelector(".is-on") || list.querySelector(".is-room");
   if (on) on.scrollIntoView({ block: "center" });
 
   if (active && !ui.breakerById(active)) {

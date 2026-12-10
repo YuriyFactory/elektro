@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Квартира 80 · ЭОМ</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -18,24 +19,48 @@
     <nav>
       <a href="plan.html">План</a>
       <a href="panel.html">Щит ЩР</a>
+      <a href="asu.html">Щит АСУ</a>
     </nav>
   </header>
   <main class="wrap">
-    <h1>Розетки и щит квартиры</h1>
-    <p class="lead">План 1 этажа и однолинейная схема щита ЩР. Обозначения и номера автоматов взяты с чертежа, без добавленных цепей. С телефона удобнее открыть сразу план или щит.</p>
+    <h1>Розетки, свет и щиты квартиры</h1>
+    <p class="lead">План 1 этажа со слоями розеток, светильников и техники, однолинейная схема щита ЩР и схема щита АСУ с модулями Wiren Board. Обозначения и номера автоматов взяты с чертежей, без добавленных цепей. Позиции, которые ещё не решены, помечены «уточняется».</p>
     <div class="cards">
       <a class="card home" href="plan.html">
         <span class="tag">План</span>
         <h2>Квартира</h2>
-        <p>Серый план этажа. Бирюзовые знаки — бытовые розетки, медные — силовые точки. Нажатие открывает автомат на схеме щита.</p>
+        <p>Серый план этажа. Бирюзовые знаки — бытовые розетки, медные — силовые точки, цветные значки — светильники по типам, фиолетовые — техника. Нажатие открывает карточку и автомат на схеме щита.</p>
       </a>
       <a class="card panel" href="panel.html">
         <span class="tag">Щит</span>
         <h2>ЩР, однолинейная</h2>
-        <p>Автоматы QF1–QF30 и вводное УЗО QD1, как на листе однолинейной схемы. Нажатие подсвечивает точки этой линии на плане.</p>
+        <p>Автоматы QF1–QF30 и вводное УЗО QD1, как на листе однолинейной схемы. Под автоматом — подключённая техника. Нажатие подсвечивает точки и технику этой линии на плане.</p>
       </a>
+      <a class="card asu" href="asu.html">
+        <span class="tag">Щит АСУ</span>
+        <h2>ЩА, освещение</h2>
+        <p>Автоматы SD0, QF0.1–QF63 и модули Wiren Board: WB-DALI3 (2 канала DALI), диммеры WB-MDM3, реле WB-MR6C, подсветка NO. Нажатие на автомат или канал подсвечивает светильники на плане.</p>
+      </a>
+      <div class="card rooms-card">
+        <span class="tag">Помещения</span>
+        <h2>13 помещений</h2>
+        <p>Выберите помещение — план приблизится, подсветятся светильники, розетки и техника, а на щитах — питающие автоматы.</p>
+        <div class="room-links" id="room-links"></div>
+      </div>
     </div>
-    <p class="examples">Ссылка на конкретную точку: <a href="plan.html?socket=R.4.1-1"><code>plan.html?socket=R.4.1-1</code></a>. На автомат: <a href="panel.html?breaker=QF7"><code>panel.html?breaker=QF7</code></a>.</p>
+    <p class="examples">Ссылка на конкретную точку: <a href="plan.html?socket=R.4.1-1"><code>plan.html?socket=R.4.1-1</code></a>. На автомат: <a href="panel.html?breaker=QF7"><code>panel.html?breaker=QF7</code></a>. На светильник: <a href="plan.html?group=DL.7.3"><code>plan.html?group=DL.7.3</code></a>. На автомат АСУ: <a href="plan.html?asu=QF31"><code>plan.html?asu=QF31</code></a>. На помещение: <a href="plan.html?room=7"><code>plan.html?room=7</code></a>.</p>
   </main>
+  <script src="assets/data.js"></script>
+  <script>
+    (function () {
+      var host = document.getElementById("room-links");
+      Object.keys(EOM.rooms).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        var a = document.createElement("a");
+        a.href = "plan.html?room=" + n;
+        a.textContent = n + " · " + EOM.rooms[n];
+        host.appendChild(a);
+      });
+    })();
+  </script>
 </body>
 </html>

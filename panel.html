@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Щит ЩР · квартира 80</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -18,6 +19,7 @@
     <nav>
       <a href="plan.html">План</a>
       <a href="panel.html" aria-current="page">Щит ЩР</a>
+      <a href="asu.html">Щит АСУ</a>
     </nav>
   </header>
   <main class="wrap">
@@ -26,6 +28,7 @@
     <p class="legend-row">
       <span class="sw hh"><i></i> бытовая линия, ЭОМ.РС</span>
       <span class="sw pw"><i></i> силовая линия, ЭОМ.ЭО</span>
+      <span class="sw" style="color:var(--tech)">▣ техника на линии</span>
     </p>
     <p class="lead" id="from-note" hidden></p>
     <div class="supply">
@@ -42,10 +45,11 @@
     <p class="note" id="load"></p>
     <details class="note">
       <summary>Где листы чертежа расходятся</summary>
-      <p>На этой странице номиналы и подписи потребителей — с листа однолинейной схемы (1.9.1). Лист устройства щита (1.8.1) даёт QF2 как S203 С16, а однолинейная — S203 С20. QD на листе щита подписан F204 63, на однолинейной — QD1 F204 AC40/0.3. У QF1 на плане силового оборудования выноска M.3.1 читается как «Ввод ЩА», на однолинейной — «Ввод ЩР». У QF19 на однолинейной одновременно «п. 3» и «Санузел мальчика». Количество «6 шт.» у QF15 и QF19 — как на листе; на плане у каждого автомата по три точки. Опечатка «Зашита» сохранена.</p>
+      <p>На этой странице номиналы и подписи потребителей — с листа однолинейной схемы (1.9.1). Лист устройства щита (1.8.1) даёт QF2 как S203 С16, а однолинейная — S203 С20. QD на листе щита подписан F204 63, на однолинейной — QD1 F204 AC40/0.3. У QF1 на плане силового оборудования выноска M.3.1 читается как «Ввод ЩА», на однолинейной — «Ввод ЩР». У QF19 на однолинейной одновременно «п. 3» и «Санузел Богдана» (на листе — «Санузел мальчика»). Количество потребителей с листа на этой странице не выводится. Опечатка «Зашита» сохранена.</p>
     </details>
   </main>
   <script src="assets/data.js"></script>
+  <script src="assets/light.js"></script>
   <script src="assets/ui.js"></script>
   <script>
     document.getElementById("cabinet").textContent = EOM.cabinet + ". " + EOM.sheets.line + ".";
