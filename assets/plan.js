@@ -47,6 +47,7 @@
     const w = sheetWidth();
     sheet.style.width = w + "px";
     sheet.style.height = w * ASPECT + "px";
+    sheet.style.setProperty("--sheet-w", w + "px");
     sheet.style.setProperty("--lp", Math.max(11, Math.min(26, 12.5 * zoom)) + "px");
     sheet.style.setProperty("--sp", Math.max(28, Math.min(44, 26 * zoom)) + "px");
     sheet.classList.toggle("show-caps", caps || zoom >= 1.9);
@@ -183,6 +184,17 @@
       b.setAttribute("aria-label", g.code + ", " + g.kindLabel + ", автомат АСУ " + g.asu.breaker);
       b.innerHTML = ui.lightGlyph(g.kind) + '<span class="cap"></span>';
       b.querySelector(".cap").textContent = g.code;
+      // группа из нескольких точек в одном месте (DL.13.1: 3 группы по 4) — одна подпись на группу, по центру группы
+      if (p.cluster != null) {
+        b.dataset.cluster = p.group + "#" + p.cluster;
+        if (p.capHide) b.classList.add("cap-hide");
+        else {
+          const mates = L.points.filter((q) => q.group === p.group && q.cluster === p.cluster);
+          const cx = mates.reduce((s, q) => s + q.x, 0) / mates.length;
+          b.style.setProperty("--cap-dx", (cx - p.x).toFixed(2));
+          b.classList.add("cap-center");
+        }
+      }
       b.addEventListener("click", () => {
         openLight(g.code, true);
         ensureVisible(p.x, p.y);

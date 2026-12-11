@@ -487,6 +487,8 @@ details.note summary { cursor: pointer; color: var(--ink); font-weight: 680; }
 }
 .tp .cap { font-family: inherit; }
 .lp.is-on .cap, .tp.is-on .cap { display: block; }
+.lp.cap-hide .cap, .lp.cap-hide.is-on .cap, .sheet.show-caps .lp.cap-hide .cap { display: none; }
+.lp.cap-center .cap { left: calc(50% + var(--cap-dx, 0) * var(--sheet-w, 1500px) / 100); }
 .sheet.show-caps .lp .cap { display: block; }
 .lp.is-on, .tp.is-on { z-index: 6; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 4px rgba(197, 54, 43, 0.85)); }
 .lp.is-on svg, .tp.is-on svg { animation: pop 0.9s ease-in-out 2; }

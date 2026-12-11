@@ -1333,8 +1333,8 @@ window.LIGHT = {
    "kindLabel": "Встроенный светильник (DL)",
    "typeCode": "1.1",
    "room": "13",
-   "qty": 6,
-   "qtyText": "4 + 8 = 12 шт. (по данным пользователя: 4 × Light Shadow Dots 2L и 8 × Light Shadow Push 30); на плане — 6 шт.",
+   "qty": 12,
+   "qtyText": "12 шт. (3 группы по 4 светильника; 4 × Light Shadow Dots 2L и 8 × Light Shadow Push 30)",
    "cable": "ППГнг-(А)-HF 5x1,5",
    "asu": {
     "breaker": "QF25",
@@ -1392,9 +1392,7 @@ window.LIGHT = {
     }
    ],
    "location": "",
-   "pending": [
-    "Количество уточняется: на плане 6 шт., по данным пользователя 4 Dots 2L + 8 Push 30"
-   ]
+   "pending": []
   },
   {
    "code": "Di.13.2",
@@ -1641,16 +1639,37 @@ window.LIGHT = {
   {
    "id": "DL.13.1-1",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 33.25,
-   "off": false
+   "x": 54.41,
+   "y": 32.93,
+   "off": false,
+   "cluster": 1,
+   "capHide": true
   },
   {
    "id": "DL.13.1-2",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 34.31,
-   "off": false
+   "x": 55.81,
+   "y": 32.93,
+   "off": false,
+   "cluster": 1,
+   "capHide": true
+  },
+  {
+   "id": "DL.13.1-3",
+   "group": "DL.13.1",
+   "x": 54.41,
+   "y": 34.63,
+   "off": false,
+   "cluster": 1
+  },
+  {
+   "id": "DL.13.1-4",
+   "group": "DL.13.1",
+   "x": 55.81,
+   "y": 34.63,
+   "off": false,
+   "cluster": 1,
+   "capHide": true
   },
   {
    "id": "DL.5.1-1",
@@ -1786,18 +1805,39 @@ window.LIGHT = {
    "off": false
   },
   {
-   "id": "DL.13.1-3",
+   "id": "DL.13.1-5",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 45.1,
-   "off": false
+   "x": 54.41,
+   "y": 44.77,
+   "off": false,
+   "cluster": 2,
+   "capHide": true
   },
   {
-   "id": "DL.13.1-4",
+   "id": "DL.13.1-6",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 46.15,
-   "off": false
+   "x": 55.81,
+   "y": 44.77,
+   "off": false,
+   "cluster": 2,
+   "capHide": true
+  },
+  {
+   "id": "DL.13.1-7",
+   "group": "DL.13.1",
+   "x": 54.41,
+   "y": 46.47,
+   "off": false,
+   "cluster": 2
+  },
+  {
+   "id": "DL.13.1-8",
+   "group": "DL.13.1",
+   "x": 55.81,
+   "y": 46.47,
+   "off": false,
+   "cluster": 2,
+   "capHide": true
   },
   {
    "id": "Di.4.1-1",
@@ -1968,18 +2008,39 @@ window.LIGHT = {
    "off": false
   },
   {
-   "id": "DL.13.1-5",
+   "id": "DL.13.1-9",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 58.63,
-   "off": false
+   "x": 54.41,
+   "y": 58.31,
+   "off": false,
+   "cluster": 3,
+   "capHide": true
   },
   {
-   "id": "DL.13.1-6",
+   "id": "DL.13.1-10",
    "group": "DL.13.1",
-   "x": 54.51,
-   "y": 59.68,
-   "off": false
+   "x": 55.81,
+   "y": 58.31,
+   "off": false,
+   "cluster": 3,
+   "capHide": true
+  },
+  {
+   "id": "DL.13.1-11",
+   "group": "DL.13.1",
+   "x": 54.41,
+   "y": 60.01,
+   "off": false,
+   "cluster": 3
+  },
+  {
+   "id": "DL.13.1-12",
+   "group": "DL.13.1",
+   "x": 55.81,
+   "y": 60.01,
+   "off": false,
+   "cluster": 3,
+   "capHide": true
   },
   {
    "id": "Di.3.2-1",
