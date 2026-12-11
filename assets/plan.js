@@ -368,6 +368,27 @@
     return ui.el("span", "tag-pending", text || "уточняется");
   }
 
+  function psuBox(p) {
+    const box = ui.el("div", "psu-box");
+    const hd = ui.el("div", "psu-head");
+    hd.append(ui.el("span", "psu-ico", "БП"), ui.el("b", null, "Драйвер (блок питания)"));
+    box.appendChild(hd);
+    box.appendChild(ui.el("div", "psu-name", p.name));
+    const d = ui.el("dl", "kv");
+    kv(d, "Артикул", p.article);
+    kv(d, "Мощность", p.power);
+    kv(d, "Выходной ток", p.current);
+    kv(d, "Выходное напряжение", p.voltage);
+    kv(d, "Питание", p.input);
+    kv(d, "Диммирование", p.dimming);
+    kv(d, "Степень защиты", p.ip);
+    kv(d, "В спецификации", p.qtySpec ? p.qtySpec + " шт. (поз. " + p.pos + ")" : "");
+    box.appendChild(d);
+    if (p.basis) box.appendChild(ui.el("p", "psu-basis", "Подбор: " + p.basis + "."));
+    if (p.source) box.appendChild(ui.el("p", "psu-src", "Источник: " + p.source));
+    return box;
+  }
+
   function openLight(code, fromTap) {
     const g = ui.group(code);
     if (!g) return;
@@ -439,6 +460,7 @@
       kv(d, "Отделка", f.finish);
       kv(d, "Уточнение", f.user_clarification);
       box.appendChild(d);
+      if (f.psu) box.appendChild(psuBox(f.psu));
       if (f.url) linkRow(box, f.url, "Страница на сайте " + (f.manufacturer || "производителя") + " ↗");
       if (f.unclear && f.unclear.length) box.appendChild(ui.el("p", "fine", "В исходных данных нет: " + f.unclear.join("; ")));
       out.push(box);

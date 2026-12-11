@@ -114,7 +114,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/light-shadow-pro-60-fixed-optic-wide-flood-03.9957.40a/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P266756DD",
+      "pos": 13,
+      "name": "Блок питания 20W 250-700mA 230-240V IP20 DALI",
+      "power": "20 Вт",
+      "current": "250–700 мА",
+      "voltage": "",
+      "input": "230–240 В",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 34,
+      "basis": "Light Shadow Pro 60 Fix — 15 Вт, 400 мА; в спецификации 34 блока и 34 светильника этой модели",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -197,7 +211,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -329,7 +357,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/light-shadow-pro-60-fixed-optic-wide-flood-03.9957.40a/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P266756DD",
+      "pos": 13,
+      "name": "Блок питания 20W 250-700mA 230-240V IP20 DALI",
+      "power": "20 Вт",
+      "current": "250–700 мА",
+      "voltage": "",
+      "input": "230–240 В",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 34,
+      "basis": "Light Shadow Pro 60 Fix — 15 Вт, 400 мА; в спецификации 34 блока и 34 светильника этой модели",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -447,7 +489,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -559,7 +615,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -696,7 +766,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-wall-washer-05.7420.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -837,7 +921,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -909,7 +1007,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -1083,7 +1195,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -1210,7 +1336,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -1321,7 +1461,21 @@ window.LIGHT = {
      "url": "https://professional.flos.com/en/global/product/kap-80-plus-fixed-optic-flood-05.7452.b1/",
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
-     ]
+     ],
+     "psu": {
+      "article": "P281452DD",
+      "pos": 11,
+      "name": "Блок питания 20Вт 700мА IP20 DALI",
+      "power": "20 Вт",
+      "current": "700 мА",
+      "voltage": "",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 56,
+      "basis": "KAP 80 Plus — 700 мА; в спецификации 56 блоков на 34 KAP 80 Plus Fix + 13 KAP 80 Plus WW + 9 KAP 80 Fix (56 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
@@ -1367,7 +1521,21 @@ window.LIGHT = {
       "пользователь указал артикул без буквы «A» на конце",
       "размер монтажного выреза в официальных данных не найден"
      ],
-     "qty_user": 8
+     "qty_user": 8,
+     "psu": {
+      "article": "P26589600DD",
+      "pos": 12,
+      "name": "Блок питания 20W 250-900mA 3-53V IP20 DALI",
+      "power": "20 Вт",
+      "current": "250–900 мА",
+      "voltage": "3–53 В",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 12,
+      "basis": "Light Shadow Push 30 — 900 мА; в спецификации 12 блоков на 8 Push 30 + 4 Dots 2L (12 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     },
     {
      "id": "DL-DOTS2L",
@@ -1388,7 +1556,21 @@ window.LIGHT = {
      "unclear": [
       "размер монтажного выреза в официальных данных не найден"
      ],
-     "qty_user": 4
+     "qty_user": 4,
+     "psu": {
+      "article": "P26589600DD",
+      "pos": 12,
+      "name": "Блок питания 20W 250-900mA 3-53V IP20 DALI",
+      "power": "20 Вт",
+      "current": "250–900 мА",
+      "voltage": "3–53 В",
+      "input": "",
+      "ip": "IP20",
+      "dimming": "DALI",
+      "qtySpec": 12,
+      "basis": "Light Shadow Dots 2L — 900 мА; в спецификации 12 блоков на 8 Push 30 + 4 Dots 2L (12 шт.)",
+      "source": "Приложение № 3 (Спецификация № 1) к договору поставки № 03/02/2026/В от 04.03.2026"
+     }
     }
    ],
    "location": "",
