@@ -4132,6 +4132,99 @@ window.LIGHT = {
    "service": "https://ru.asko.com/support/service-centers/",
    "x": 43.59,
    "y": 23.75
+  },
+  {
+   "id": "TOTO.3",
+   "room": "3",
+   "device": "Унитаз-биде WASHLET RW",
+   "brand": "TOTO",
+   "model": "RP CW542ERY + WASHLET RW TCF801CG#NW1",
+   "article": "CW542ERY / TCF801CG#NW1",
+   "power": "Сиденье WASHLET RW TCF801CG: 220–240 В, 50 Гц; номинальная мощность 844–854 Вт, максимальная 1455–1468 Вт (офиц. инструкция TOTO Europe); шнур 0,9 м, IPX4",
+   "circuit": "K.3.1",
+   "sockets": [
+    "K.3.1-t2"
+   ],
+   "anchor": "K.3.1-t2",
+   "breaker": "QF15",
+   "breakerText": "QF15 (DS201 C16, L2)",
+   "match": "На плане ЭОМ у унитаза в этом санузле есть вывод «Умный унитаз» K.3.1-t2 — группа K.3.1, автомат QF15. На том же автомате QF15 выводы «Умный унитаз» двух других санузлов (K.3.1-t1, K.3.1-t3). Розетки IPX в санузле — отдельная розеточная группа, к унитазу не относятся.",
+   "manual": "https://eu.toto.com/fileadmin/downloads/produkte/TCF801CG_Instruction%20Manual.pdf",
+   "manualNote": "Instruction Manual WASHLET RW TCF801CG (англ.), офиц. сайт TOTO Europe",
+   "product": "https://eu.toto.com/en/products/product-details/TCF801CG",
+   "service": "",
+   "x": 43.15,
+   "y": 53.92,
+   "parts": [
+    "Унитаз подвесной безободковый TOTO RP CW542ERY — 380×580×335 мм, белый",
+    "Электронное сиденье-биде TOTO WASHLET RW TCF801CG#NW1 — 579×391×108 мм, с дистанционным управлением, белый",
+    "Инсталляция TECEprofil 9300302 — высота 1120 мм, с креплением TECE 9380014",
+    "Панель смыва TECEsolid 9240434 — нержавеющая сталь, сатин",
+    "Подключение воды к WASHLET: мини-шаровый кран TOTO SHXCK99 (нов. арт. SP515011B), 3/8\" FF, + комплект шлангов TECE 9880052"
+   ],
+   "socketLabel": "Вывод «Умный унитаз»"
+  },
+  {
+   "id": "TOTO.5",
+   "room": "5",
+   "device": "Унитаз-биде WASHLET RW",
+   "brand": "TOTO",
+   "model": "RP CW542ERY + WASHLET RW TCF801CG#NW1",
+   "article": "CW542ERY / TCF801CG#NW1",
+   "power": "Сиденье WASHLET RW TCF801CG: 220–240 В, 50 Гц; номинальная мощность 844–854 Вт, максимальная 1455–1468 Вт (офиц. инструкция TOTO Europe); шнур 0,9 м, IPX4",
+   "circuit": "K.3.1",
+   "sockets": [
+    "K.3.1-t1"
+   ],
+   "anchor": "K.3.1-t1",
+   "breaker": "QF15",
+   "breakerText": "QF15 (DS201 C16, L2)",
+   "match": "На плане ЭОМ у унитаза в этом санузле есть вывод «Умный унитаз» K.3.1-t1 — группа K.3.1, автомат QF15. На том же автомате QF15 выводы «Умный унитаз» двух других санузлов (K.3.1-t2, K.3.1-t3). Розетки IPX в санузле — отдельная розеточная группа, к унитазу не относятся.",
+   "manual": "https://eu.toto.com/fileadmin/downloads/produkte/TCF801CG_Instruction%20Manual.pdf",
+   "manualNote": "Instruction Manual WASHLET RW TCF801CG (англ.), офиц. сайт TOTO Europe",
+   "product": "https://eu.toto.com/en/products/product-details/TCF801CG",
+   "service": "",
+   "x": 47.63,
+   "y": 34.05,
+   "parts": [
+    "Унитаз подвесной безободковый TOTO RP CW542ERY — 380×580×335 мм, белый",
+    "Электронное сиденье-биде TOTO WASHLET RW TCF801CG#NW1 — 579×391×108 мм, с дистанционным управлением, белый",
+    "Инсталляция TECEprofil 9300302 — высота 1120 мм, с креплением TECE 9380014",
+    "Панель смыва TECEsolid 9240434 — нержавеющая сталь, сатин",
+    "Подключение воды к WASHLET: мини-шаровый кран TOTO SHXCK99 (нов. арт. SP515011B), 3/8\" FF, + комплект шлангов TECE 9880052"
+   ],
+   "socketLabel": "Вывод «Умный унитаз»"
+  },
+  {
+   "id": "TOTO.11",
+   "room": "11",
+   "device": "Унитаз-биде WASHLET RW",
+   "brand": "TOTO",
+   "model": "RP CW542ERY + WASHLET RW TCF801CG#NW1",
+   "article": "CW542ERY / TCF801CG#NW1",
+   "power": "Сиденье WASHLET RW TCF801CG: 220–240 В, 50 Гц; номинальная мощность 844–854 Вт, максимальная 1455–1468 Вт (офиц. инструкция TOTO Europe); шнур 0,9 м, IPX4",
+   "circuit": "K.3.1",
+   "sockets": [
+    "K.3.1-t3"
+   ],
+   "anchor": "K.3.1-t3",
+   "breaker": "QF15",
+   "breakerText": "QF15 (DS201 C16, L2)",
+   "match": "На плане ЭОМ у унитаза в этом санузле есть вывод «Умный унитаз» K.3.1-t3 — группа K.3.1, автомат QF15. На том же автомате QF15 выводы «Умный унитаз» двух других санузлов (K.3.1-t2, K.3.1-t1). Розетки IPX в санузле — отдельная розеточная группа, к унитазу не относятся.",
+   "manual": "https://eu.toto.com/fileadmin/downloads/produkte/TCF801CG_Instruction%20Manual.pdf",
+   "manualNote": "Instruction Manual WASHLET RW TCF801CG (англ.), офиц. сайт TOTO Europe",
+   "product": "https://eu.toto.com/en/products/product-details/TCF801CG",
+   "service": "",
+   "x": 81.54,
+   "y": 80.57,
+   "parts": [
+    "Унитаз подвесной безободковый TOTO RP CW542ERY — 380×580×335 мм, белый",
+    "Электронное сиденье-биде TOTO WASHLET RW TCF801CG#NW1 — 579×391×108 мм, с дистанционным управлением, белый",
+    "Инсталляция TECEprofil 9300302 — высота 1120 мм, с креплением TECE 9380014",
+    "Панель смыва TECEsolid 9240434 — нержавеющая сталь, сатин",
+    "Подключение воды к WASHLET: мини-шаровый кран TOTO SHXCK99 (нов. арт. SP515011B), 3/8\" FF, + комплект шлангов TECE 9880052"
+   ],
+   "socketLabel": "Вывод «Умный унитаз»"
   }
  ]
 };

@@ -215,6 +215,7 @@
       b.setAttribute("aria-label", a.device + ", " + a.brand + " " + a.model + ", " + a.breaker);
       b.innerHTML = ui.lightGlyph("tech") + '<span class="cap"></span>';
       b.querySelector(".cap").textContent = a.brand;
+      if (a.id.indexOf("TOTO.") === 0) b.classList.add("toto");
       b.addEventListener("click", () => {
         openTech(a.id, true);
         ensureVisible(a.x, a.y);
@@ -499,10 +500,16 @@
     kv(dl, "Артикул", a.article);
     kv(dl, "Мощность", a.power);
     kv(dl, "Группа ЩР", a.circuit || "без электропитания");
-    kv(dl, "Розетки", a.sockets.length ? a.sockets.join(", ") + (a.sockets.length > 1 ? " (общая группа, конкретная розетка не указана)" : "") : a.circuit ? "точка на плане не читается" : "");
+    kv(dl, a.socketLabel || "Розетки", a.sockets.length ? a.sockets.join(", ") + (a.sockets.length > 1 ? " (общая группа, конкретная розетка не указана)" : "") : a.circuit ? "точка на плане не читается" : "");
     kv(dl, "Автомат ЩР", a.breakerText);
     kv(dl, "Привязка", a.match);
     out.push(dl);
+    if (a.parts && a.parts.length) {
+      out.push(ui.el("div", "group-label", "Комплект"));
+      const ul = ui.el("ul", "parts");
+      a.parts.forEach((t) => ul.appendChild(ui.el("li", null, t)));
+      out.push(ul);
+    }
     const links = ui.el("div", "links");
     linkRow(links, a.manual, "Инструкция ↗");
     linkRow(links, a.product, "Страница продукта ↗");
@@ -534,9 +541,23 @@
     kv(dl, "Автомат ЩР", br ? br.id + " · " + ui.ratingText(br) + " · " + br.phase : p.breaker || "цепь не читается");
     if (p.callout) kv(dl, "Выноска", p.callout);
     if (p.height) kv(dl, "Высота установки", p.height);
-    const tech = L.appliances.filter((a) => a.circuit && p.circuit === a.circuit);
-    if (tech.length) kv(dl, "Техника на группе", tech.map((a) => a.device + " " + a.brand).join("; "));
-    openCard([head, acts, dl]);
+    // техника, привязанная именно к этой точке (TOTO — вывод «Умный унитаз»), иначе — вся техника группы
+    let tech = L.appliances.filter((a) => a.sockets.length && (a.sockets.includes(p.id) || a.anchor === p.id));
+    if (!tech.length) tech = L.appliances.filter((a) => a.circuit && p.circuit === a.circuit && !a.parts);
+    if (tech.length) kv(dl, "Техника на группе", tech.map((a) => a.device + " " + a.brand + (a.parts ? " " + a.model : "")).join("; "));
+    const extra = [];
+    tech.filter((a) => a.parts).forEach((a) => {
+      actionBtn(acts, "Карточка: " + a.device, () => openTech(a.id, true));
+      extra.push(ui.el("div", "group-label", "Комплект · " + a.brand + " " + a.model));
+      const ul = ui.el("ul", "parts");
+      a.parts.forEach((t) => ul.appendChild(ui.el("li", null, t)));
+      extra.push(ul);
+      if (a.power) { const d2 = ui.el("dl", "kv"); kv(d2, "Питание", a.power); extra.push(d2); }
+      const links = ui.el("div", "links");
+      linkRow(links, a.manual, "Инструкция ↗");
+      if (links.childNodes.length) extra.push(links);
+    });
+    openCard([head, acts, dl, ...extra]);
     setUrl("socket=" + encodeURIComponent(p.id));
     if (!fromTap) frame([p]);
   }

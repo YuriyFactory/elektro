@@ -62,7 +62,7 @@
     if (tech.length) {
       const t = document.createElement("span");
       t.className = "tech";
-      t.textContent = "Техника: " + tech.map((a) => a.device + " " + a.brand + " " + a.model).join("; ");
+      t.textContent = "Техника: " + tech.map((a) => a.device + " " + a.brand + " " + a.model + (a.parts ? " · п. " + a.room + " " + ui.roomName(a.room) : "")).join("; ");
       body.appendChild(t);
     }
     btn.append(qf, body);

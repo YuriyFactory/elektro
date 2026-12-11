@@ -25,7 +25,7 @@
       });
       Object.keys(by).forEach((k) => m.lines.push(esc(k) + " — " + by[k] + " шт."));
     }
-    ui.appliancesForBreaker(b.id).forEach((a) => m.lines.push(`Техника: <a href="plan.html?appliance=${encodeURIComponent(a.id)}">${esc(a.device + " " + a.brand + " " + a.model)}</a>`));
+    ui.appliancesForBreaker(b.id).forEach((a) => m.lines.push(`Техника: <a href="plan.html?appliance=${encodeURIComponent(a.id)}">${esc(a.device + " " + a.brand + " " + a.model + (a.parts ? " · п. " + a.room + " " + ui.roomName(a.room) : ""))}</a>`));
     if (NOTES[b.id]) m.notes.push(NOTES[b.id]);
     if (b.id === "QF2") m.links.push(["Открыть щит АСУ → SD0", "asu.html#SD0"]);
     m.links.push(["Показать на плане", "plan.html?breaker=" + encodeURIComponent(b.id)]);

@@ -830,3 +830,8 @@ a.ext { display: inline-flex; min-height: 40px; align-items: center; color: var(
 .filters .ly-r { margin-left: 6px; }
 .filters .seg button { min-height: 30px; }
 .filters .seg { margin-left: auto; }
+
+/* комплект сантехники в карточке (TOTO WASHLET) */
+ul.parts { margin: 4px 0 8px; padding-left: 18px; font-size: 13.5px; line-height: 1.4; }
+ul.parts li { margin: 2px 0; }
+.tp.toto::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: rgba(255,255,255,0.82); z-index: -1; }
