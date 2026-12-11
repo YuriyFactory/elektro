@@ -27,7 +27,10 @@
   <div class="stage" id="stage">
   <div class="viewport" id="viewport">
     <div class="sheet" id="sheet">
-      <img src="assets/plan-grey.png" alt="План квартиры, 1 этаж, серая подложка с чертежа">
+      <img class="bg bg-cad" data-bg="cad" src="assets/plan-grey.png" alt="План квартиры, 1 этаж, чертёж">
+      <img class="bg bg-3d on" data-bg="full" src="assets/plan-3d.jpg" alt="3D-план квартиры, вид строго сверху">
+      <img class="bg bg-3d" data-bg="low" src="assets/plan-3d-low.jpg" alt="" aria-hidden="true">
+      <img class="bg bg-3d" data-bg="ceiling" src="assets/plan-3d-ceiling.jpg" alt="" aria-hidden="true">
       <div class="room-box" id="room-box"></div>
       <div class="rooms" id="rooms"></div>
       <div id="hvac"></div>
@@ -43,6 +46,11 @@
         <button type="button" class="ly-t" data-layer="tech" aria-pressed="true">Техника</button>
         <button type="button" class="ly-v" data-layer="vent" aria-pressed="false">Вентиляция</button>
         <button type="button" class="ly-a" data-layer="ac" aria-pressed="false">Кондиционеры</button>
+        <span class="cut-hint" id="cut-hint" hidden></span>
+        <span class="seg" id="viewmode" role="group" aria-label="Подложка плана">
+          <button type="button" data-view="3d" aria-pressed="true">3D-план</button>
+          <button type="button" data-view="cad" aria-pressed="false">Чертёж</button>
+        </span>
         <button type="button" class="ly-r" id="rooms-toggle" aria-expanded="false">Помещения</button>
       </div>
       <div class="filters sub" id="families">

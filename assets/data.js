@@ -792,7 +792,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "2",
       "breaker": "QF5",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.1-2",
@@ -805,7 +807,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "2",
       "breaker": "QF5",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.1-3",
@@ -831,7 +835,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "2",
       "breaker": "QF5",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.1-5",
@@ -844,7 +850,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF5",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.1-6",
@@ -857,7 +865,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF5",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-1",
@@ -870,7 +880,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-2",
@@ -883,7 +895,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-3",
@@ -896,7 +910,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-4",
@@ -909,7 +925,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-5",
@@ -922,7 +940,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.2.2-6",
@@ -935,7 +955,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.2.2-7",
@@ -948,7 +970,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.2.2-8",
@@ -961,7 +985,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.2.2-9",
@@ -974,7 +1000,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "2",
       "breaker": "QF6",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-1",
@@ -987,7 +1015,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-2",
@@ -1000,7 +1030,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-3",
@@ -1013,7 +1045,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-4",
@@ -1026,7 +1060,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-5",
@@ -1039,7 +1075,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-6",
@@ -1052,7 +1090,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-7",
@@ -1065,7 +1105,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-8",
@@ -1078,7 +1120,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.4.1-9",
@@ -1091,7 +1135,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.4.1-10",
@@ -1104,7 +1150,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.4.1-11",
@@ -1117,7 +1165,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "4",
       "breaker": "QF7",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.6.1-1",
@@ -1143,7 +1193,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF9",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.7.1-2",
@@ -1156,7 +1208,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF9",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.7.1-3",
@@ -1169,7 +1223,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF9",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.7.2-1",
@@ -1299,7 +1355,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF12",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.7.4-2",
@@ -1312,7 +1370,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF12",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.7.4-3",
@@ -1325,7 +1385,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "7",
       "breaker": "QF12",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.9.1-1",
@@ -1338,7 +1400,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.9.1-2",
@@ -1351,7 +1415,9 @@ window.EOM = {
       "name": "Розетка 220v+Type-C",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.9.1-3",
@@ -1364,7 +1430,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.9.1-4",
@@ -1377,7 +1445,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 75,
+      "height": "75 мм от пола (в плинтусе)"
     },
     {
       "id": "R.9.1-5",
@@ -1390,7 +1460,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.9.1-6",
@@ -1403,7 +1475,9 @@ window.EOM = {
       "name": "Розетка 220v",
       "room": "9",
       "breaker": "QF13",
-      "placed": true
+      "placed": true,
+      "heightMm": 1400,
+      "height": "1400 мм от пола (за ТВ)"
     },
     {
       "id": "R.11.1-1",

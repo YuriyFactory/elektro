@@ -807,3 +807,26 @@ a.ext { display: inline-flex; min-height: 40px; align-items: center; color: var(
 
 /* розетки с LED-подсветкой (JUNG A 1520-O WW LNW) — лёгкое свечение */
 .lp.backlit { filter: drop-shadow(0 0 3px rgba(255, 196, 60, 0.95)) drop-shadow(0 0 7px rgba(255, 176, 32, 0.7)); }
+
+/* ---- 3D plan underlays, cut-plane crossfade ---- */
+.sheet img.bg { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.sheet img.bg.on { opacity: 1; }
+.sheet img.bg-cad { background: #f7f6f2; }
+.seg { display: inline-flex; margin-left: auto; border-radius: 99px; background: rgba(255,255,255,0.92); box-shadow: 0 1px 3px rgba(30,24,16,0.18); padding: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 99px; padding: 0 12px; min-height: 30px; font: inherit; font-size: 13px; font-weight: 650; color: #5b564d; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #2d2a26; color: #fff; }
+.cut-hint { align-self: center; font-size: 12px; font-weight: 650; color: #5b564d; background: rgba(255,255,255,0.92); border-radius: 99px; padding: 5px 10px; box-shadow: 0 1px 3px rgba(30,24,16,0.14); white-space: nowrap; }
+.cut-hint[hidden] { display: none; }
+.filters.sub { align-items: center; }
+/* markers stay legible on warm parquet and on the pale ceiling underlay */
+.sheet.view-3d .pin { box-shadow: 0 0 0 2px rgba(255,255,255,0.95), 0 2px 5px rgba(30,24,16,0.45); }
+.sheet.view-3d .pin.is-dim { box-shadow: none; }
+.sheet.view-3d .pin .cap, .sheet.view-3d .lp .cap, .sheet.view-3d .tp .cap { box-shadow: 0 1px 3px rgba(30,24,16,0.3); }
+.sheet.view-3d .lp svg { filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 0 1px rgba(255,255,255,0.9)); }
+.sheet.view-3d .tp { filter: drop-shadow(0 1px 2px rgba(30,24,16,0.45)); }
+.sheet.view-3d .rooms span { background: rgba(255,255,255,0.8); color: #6d6860; }
+.sheet.cut-ceiling .lp svg { filter: drop-shadow(0 0 2px rgba(255,255,255,1)) drop-shadow(0 1px 1.5px rgba(30,24,16,0.35)); }
+
+.filters .ly-r { margin-left: 6px; }
+.filters .seg button { min-height: 30px; }
+.filters .seg { margin-left: auto; }

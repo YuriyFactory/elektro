@@ -533,6 +533,7 @@
     const br = ui.breakerById(p.breaker);
     kv(dl, "Автомат ЩР", br ? br.id + " · " + ui.ratingText(br) + " · " + br.phase : p.breaker || "цепь не читается");
     if (p.callout) kv(dl, "Выноска", p.callout);
+    if (p.height) kv(dl, "Высота установки", p.height);
     const tech = L.appliances.filter((a) => a.circuit && p.circuit === a.circuit);
     if (tech.length) kv(dl, "Техника на группе", tech.map((a) => a.device + " " + a.brand).join("; "));
     openCard([head, acts, dl]);
@@ -658,7 +659,7 @@
           if (it.t === "s") {
             const p = it.p;
             dot = ui.el("i", "dot " + p.family);
-            mid.append(ui.el("b", null, p.circuit + "  " + p.name), ui.el("small", null, ui.familyLabel(p.family) + (p.callout ? " · " + p.callout : "") + " · " + p.breaker));
+            mid.append(ui.el("b", null, p.circuit + "  " + p.name), ui.el("small", null, ui.familyLabel(p.family) + (p.callout ? " · " + p.callout : "") + (p.heightMm ? " · " + p.heightMm + " мм" : "") + " · " + p.breaker));
             if (!p.placed) {
               side.className = "missing";
               side.textContent = "точка на плане не читается";
@@ -730,6 +731,7 @@
       layers[k] = !layers[k];
       btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
       sheet.classList.toggle("hide-" + k, !layers[k]);
+      updateUnderlay();
       $("families").style.visibility = layers.sockets ? "" : "hidden";
       if (k === "vent" || k === "ac") {
         renderHvLegend();
@@ -909,7 +911,45 @@
     if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
     sheet.classList.toggle("hide-" + k, !on);
     renderHvLegend();
+    updateUnderlay();
   }
+
+  /* ---------- underlay: 3D plan with cut-plane per layer / CAD drawing ---------- */
+  const viewBtns = document.querySelectorAll("#viewmode [data-view]");
+  const cutHint = $("cut-hint");
+  let planView = "3d";
+  try {
+    planView = localStorage.getItem("eom.planview") === "cad" ? "cad" : "3d";
+  } catch (e) {}
+  const qv = new URLSearchParams(location.search).get("view");
+  if (qv === "cad" || qv === "3d") planView = qv;
+  function cutKind() {
+    if (planView === "cad") return "cad";
+    if (layers.sockets && !layers.lights && !layers.vent && !layers.ac) return "low";
+    if (!layers.sockets && (layers.lights || layers.vent || layers.ac)) return "ceiling";
+    return "full";
+  }
+  function updateUnderlay() {
+    const kind = cutKind();
+    sheet.querySelectorAll("img.bg").forEach((im) => im.classList.toggle("on", im.dataset.bg === kind));
+    sheet.classList.toggle("view-3d", planView === "3d");
+    sheet.classList.toggle("cut-ceiling", kind === "ceiling");
+    viewBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === planView ? "true" : "false"));
+    if (cutHint) {
+      const t = kind === "low" ? "Разрез: уровень розеток (75 мм)" : kind === "ceiling" ? "Разрез: потолочный план" : "";
+      cutHint.textContent = t;
+      cutHint.hidden = !t;
+    }
+  }
+  viewBtns.forEach((b) =>
+    b.addEventListener("click", () => {
+      planView = b.dataset.view;
+      try {
+        localStorage.setItem("eom.planview", planView);
+      } catch (e) {}
+      updateUnderlay();
+    })
+  );
   function hvSelect(id) {
     if (!hvacHost) return;
     const it = id ? hvItem(id) : null;
@@ -1045,6 +1085,7 @@
 
   /* ---------- boot ---------- */
   sheet.classList.add("hide-vent", "hide-ac");
+  updateUnderlay();
   renderHvac();
   renderRooms();
   renderLights();
