@@ -193,6 +193,7 @@
           const cx = mates.reduce((s, q) => s + q.x, 0) / mates.length;
           b.style.setProperty("--cap-dx", (cx - p.x).toFixed(2));
           b.classList.add("cap-center");
+          if (p.capDy) b.style.setProperty("--cap-dy", p.capDy);
         }
       }
       b.addEventListener("click", () => {

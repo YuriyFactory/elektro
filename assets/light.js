@@ -1821,8 +1821,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-1",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 32.93,
+   "x": 54.51,
+   "y": 32.19,
    "off": false,
    "cluster": 1,
    "capHide": true
@@ -1830,8 +1830,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-2",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 32.93,
+   "x": 54.51,
+   "y": 33.25,
    "off": false,
    "cluster": 1,
    "capHide": true
@@ -1839,19 +1839,19 @@ window.LIGHT = {
   {
    "id": "DL.13.1-3",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 34.63,
+   "x": 54.51,
+   "y": 34.31,
    "off": false,
-   "cluster": 1
+   "cluster": 1,
+   "capHide": true
   },
   {
    "id": "DL.13.1-4",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 34.63,
+   "x": 54.51,
+   "y": 35.37,
    "off": false,
-   "cluster": 1,
-   "capHide": true
+   "cluster": 1
   },
   {
    "id": "DL.5.1-1",
@@ -1989,8 +1989,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-5",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 44.77,
+   "x": 54.51,
+   "y": 44.03,
    "off": false,
    "cluster": 2,
    "capHide": true
@@ -1998,8 +1998,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-6",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 44.77,
+   "x": 54.51,
+   "y": 45.09,
    "off": false,
    "cluster": 2,
    "capHide": true
@@ -2007,19 +2007,20 @@ window.LIGHT = {
   {
    "id": "DL.13.1-7",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 46.47,
+   "x": 54.51,
+   "y": 46.15,
    "off": false,
-   "cluster": 2
+   "cluster": 2,
+   "capHide": true
   },
   {
    "id": "DL.13.1-8",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 46.47,
+   "x": 54.51,
+   "y": 47.21,
    "off": false,
    "cluster": 2,
-   "capHide": true
+   "capDy": 1.0
   },
   {
    "id": "Di.4.1-1",
@@ -2192,8 +2193,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-9",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 58.31,
+   "x": 54.51,
+   "y": 57.57,
    "off": false,
    "cluster": 3,
    "capHide": true
@@ -2201,8 +2202,8 @@ window.LIGHT = {
   {
    "id": "DL.13.1-10",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 58.31,
+   "x": 54.51,
+   "y": 58.63,
    "off": false,
    "cluster": 3,
    "capHide": true
@@ -2210,19 +2211,20 @@ window.LIGHT = {
   {
    "id": "DL.13.1-11",
    "group": "DL.13.1",
-   "x": 54.41,
-   "y": 60.01,
+   "x": 54.51,
+   "y": 59.69,
    "off": false,
-   "cluster": 3
+   "cluster": 3,
+   "capHide": true
   },
   {
    "id": "DL.13.1-12",
    "group": "DL.13.1",
-   "x": 55.81,
-   "y": 60.01,
+   "x": 54.51,
+   "y": 60.75,
    "off": false,
    "cluster": 3,
-   "capHide": true
+   "capDy": 1.1
   },
   {
    "id": "Di.3.2-1",
