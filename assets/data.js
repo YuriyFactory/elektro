@@ -6,13 +6,19 @@ window.EOM = {
     "sockets": "Лист 4 · 1.2.1 · План розеточной сети (РС). 1 этаж",
     "power": "Лист 5 · 1.3.1 · План силового оборудования (ЭМ). 1 этаж",
     "panel": "Лист 7 · 1.8.1 · Схема устройства щита ЩР",
-    "line": "Лист 8 · 1.9.1 · Схема электрическая однолинейная ЩР"
+    "line": "Лист 8 · 1.9.1 · Схема электрическая однолинейная ЩР",
+    "addressing": "Таблица адресации автоматов · щит Щ.Р. (Лист1)"
   },
   "load": "Pр=15 кВт · Кс=0,26 · cos(f)=0,93 · Iр=24,4 А · Ip L1=24,8A · Ip L2=24,8А · Ip L3=23,9А",
   "rcd": {
     "id": "QD1",
     "device": "F204",
-    "rating": "AC40/0.3"
+    "rating": "АС40/0,3",
+    "protection": "УЗО.АС40/0,3",
+    "group": "M.3.1",
+    "roomNo": "12",
+    "room": "Гардеробная",
+    "consumer": "ВВОД Щ.Р."
   },
   "rooms": {
     "1": "Прихожая",
@@ -118,7 +124,7 @@ window.EOM = {
       "phase": "L123",
       "group": "M.3.1",
       "system": "ЭОМ.КМ",
-      "consumer": "Ввод ЩР",
+      "consumer": "ВВОД Щ.Р.",
       "roomNo": "12",
       "room": "Гардеробная",
       "cable": "ППГнг-(А)-HF 5х6",
@@ -126,17 +132,19 @@ window.EOM = {
       "power": "15 кВт",
       "current": "24,4 А",
       "mount": "Пол",
-      "tail": "D25"
+      "tail": "D25",
+      "protection": "3P.C25A",
+      "circuit": "M.3.1"
     },
     {
       "id": "QF2",
       "device": "S203",
-      "rating": "С20",
+      "rating": "C16",
       "rcd": "",
       "phase": "L123",
       "group": "M.3.2",
       "system": "ЭОМ.ЭО",
-      "consumer": "Ввод ЩА",
+      "consumer": "ВВОД Щ.А.",
       "roomNo": "12",
       "room": "Гардеробная",
       "cable": "ППГнг-(А)-HF 5х6",
@@ -144,17 +152,19 @@ window.EOM = {
       "power": "5 кВт",
       "current": "8,2 А",
       "mount": "Пол",
-      "tail": "25"
+      "tail": "25",
+      "protection": "3P.C16A",
+      "circuit": "M.3.2"
     },
     {
       "id": "QF3",
       "device": "DS201",
-      "rating": "C16",
+      "rating": "C15",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "R.1.1",
+      "group": "R1.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v IPX",
+      "consumer": "РОЗЕТКИ ГОСТЕВОЙ С/У",
       "roomNo": "8",
       "room": "Гостевой санузел",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -162,7 +172,9 @@ window.EOM = {
       "power": "0,42 кВт",
       "current": "2 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C15A",
+      "circuit": "R.1.1"
     },
     {
       "id": "QF4",
@@ -170,9 +182,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "R.11.1",
+      "group": "R11.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ ГАРДЕРОБНАЯ",
       "roomNo": "10",
       "room": "Гардероб родителей",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -180,7 +192,9 @@ window.EOM = {
       "power": "0,3 кВт",
       "current": "1,4 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.11.1"
     },
     {
       "id": "QF5",
@@ -188,9 +202,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "R.2.1",
+      "group": "R2.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v IPX",
+      "consumer": "РОЗЕТКИ С/У ДЕВОЧКИ",
       "roomNo": "3",
       "room": "Санузел Евы",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -198,7 +212,9 @@ window.EOM = {
       "power": "0,36 кВт",
       "current": "1,7 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.2.1"
     },
     {
       "id": "QF6",
@@ -206,9 +222,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "R.2.2",
+      "group": "R2.2",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ СПАЛЬНИ ДЕВОЧКИ",
       "roomNo": "2",
       "room": "Спальня Евы",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -216,7 +232,9 @@ window.EOM = {
       "power": "0,54 кВт",
       "current": "2,6 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.2.2"
     },
     {
       "id": "QF7",
@@ -224,9 +242,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "R.4.1",
+      "group": "R4.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ СПАЛЬНЯ МАЛЬЧИКА",
       "roomNo": "4",
       "room": "Спальня Богдана",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -234,7 +252,9 @@ window.EOM = {
       "power": "0,66 кВт",
       "current": "3,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.4.1"
     },
     {
       "id": "QF8",
@@ -242,9 +262,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "R.6.1",
+      "group": "R6.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ ПОСТИРОЧНАЯ",
       "roomNo": "6",
       "room": "Постирочная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -252,7 +272,9 @@ window.EOM = {
       "power": "0,06 кВт",
       "current": "0,3 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.6.1"
     },
     {
       "id": "QF9",
@@ -260,9 +282,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "R.7.1",
+      "group": "R7.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ КУХНЯ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -270,7 +292,9 @@ window.EOM = {
       "power": "0,18 кВт",
       "current": "0,9 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.7.1"
     },
     {
       "id": "QF10",
@@ -278,9 +302,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "R.7.2",
+      "group": "R7.2",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ КУХНЯ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -288,7 +312,9 @@ window.EOM = {
       "power": "0,24 кВт",
       "current": "1,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.7.2"
     },
     {
       "id": "QF11",
@@ -296,9 +322,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "R.7.3",
+      "group": "R7.3",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ КУХНЯ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -306,7 +332,9 @@ window.EOM = {
       "power": "0,3 кВт",
       "current": "1,4 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.7.3"
     },
     {
       "id": "QF12",
@@ -314,9 +342,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "R.7.4",
+      "group": "R7.4",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v",
+      "consumer": "РОЗЕТКИ КУХНЯ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -324,7 +352,9 @@ window.EOM = {
       "power": "0,24 кВт",
       "current": "1,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.7.4"
     },
     {
       "id": "QF13",
@@ -332,9 +362,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "R.9.1",
+      "group": "R9.1",
       "system": "ЭОМ.РС",
-      "consumer": "Розетка 220v+Type-C",
+      "consumer": "РОЗЕТКИ СПАЛЬНЯ МАСТЕР",
       "roomNo": "9",
       "room": "Спальня родителей",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -342,17 +372,19 @@ window.EOM = {
       "power": "0,42 кВт",
       "current": "2 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "R.9.1"
     },
     {
       "id": "QF14",
       "device": "DS203 NC",
-      "rating": "C20AC30",
-      "rcd": "",
+      "rating": "C20",
+      "rcd": "AC30",
       "phase": "L123",
-      "group": "K.7.1",
+      "group": "К7.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "Варочная поверхность",
+      "consumer": "ВАРОЧНАЯ ПЛИТА",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 5х2.5",
@@ -360,7 +392,9 @@ window.EOM = {
       "power": "5 кВт",
       "current": "7,6 А",
       "mount": "Пол",
-      "tail": "25"
+      "tail": "25",
+      "protection": "4P.D-C20A",
+      "circuit": "K.7.1"
     },
     {
       "id": "QF15",
@@ -368,27 +402,29 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "K.3.1",
+      "group": "К3.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "Умный унитаз",
-      "roomNo": "5",
-      "room": "Санузел Богдана",
+      "consumer": "УНИТАЗ + П.С С/У МАЛЬЧИКА+ДЕВОЧЕК",
+      "roomNo": "3, 5",
+      "room": "Санузел Евы, Санузел Богдана",
       "cable": "ППГнг-(А)-HF 3х2,5",
       "length": "7 м",
       "power": "4,65 кВт",
       "current": "21,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.3.1"
     },
     {
       "id": "QF16",
       "device": "DS201",
-      "rating": "C20AC30",
-      "rcd": "",
+      "rating": "C20",
+      "rcd": "AC30",
       "phase": "L3",
-      "group": "K.7.4",
+      "group": "К7.4",
       "system": "ЭОМ.ЭО",
-      "consumer": "Духовка",
+      "consumer": "ДУХОВОЙ ШКАФ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х4",
@@ -396,7 +432,9 @@ window.EOM = {
       "power": "3 кВт",
       "current": "13,6 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C20A",
+      "circuit": "K.7.4"
     },
     {
       "id": "QF17",
@@ -404,9 +442,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "K.12.1",
+      "group": "К12.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "Зашита от протечек",
+      "consumer": "РЕЗЕРВ",
       "roomNo": "12",
       "room": "Гардеробная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -414,7 +452,9 @@ window.EOM = {
       "power": "0,02 кВт",
       "current": "0,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.12.1"
     },
     {
       "id": "QF18",
@@ -422,9 +462,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "K.12.2",
+      "group": "К12.2",
       "system": "ЭОМ.ЭО",
-      "consumer": "Бойлер",
+      "consumer": "БОЙЛЕР",
       "roomNo": "12",
       "room": "Гардеробная",
       "cable": "ППГнг-(А)-HF 3х4",
@@ -432,7 +472,9 @@ window.EOM = {
       "power": "3 кВт",
       "current": "13,6 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.12.2"
     },
     {
       "id": "QF19",
@@ -440,17 +482,19 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "K.3.1",
+      "group": "К3.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "П/с",
-      "roomNo": "3",
-      "room": "Санузел Евы",
+      "consumer": "М. С/У УНИТАЗ + П.С",
+      "roomNo": "11",
+      "room": "Санузел родителей",
       "cable": "ППГнг-(А)-HF 3х2,5",
       "length": "7 м",
       "power": "4,65 кВт",
       "current": "21,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.3.1"
     },
     {
       "id": "QF20",
@@ -458,9 +502,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "K.4.1",
+      "group": "К4.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "Стойка СКС",
+      "consumer": "СТОЙКА С.К.С",
       "roomNo": "12",
       "room": "Гардеробная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -468,7 +512,9 @@ window.EOM = {
       "power": "0,3 кВт",
       "current": "1,4 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.4.1"
     },
     {
       "id": "QF21",
@@ -476,9 +522,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "K.6.1",
+      "group": "К6.1",
       "system": "ЭОМ.ЭО",
-      "consumer": "Сушильный шкаф",
+      "consumer": "ПОСТИРОЧНАЯ С.Шк",
       "roomNo": "6",
       "room": "Постирочная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -486,7 +532,9 @@ window.EOM = {
       "power": "2 кВт",
       "current": "9,5 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.6.1"
     },
     {
       "id": "QF22",
@@ -494,9 +542,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "K.6.2",
+      "group": "К6.2",
       "system": "ЭОМ.ЭО",
-      "consumer": "СМ",
+      "consumer": "ПОСТИРОЧНАЯ С.М.",
       "roomNo": "6",
       "room": "Постирочная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -504,7 +552,9 @@ window.EOM = {
       "power": "3 кВт",
       "current": "14,2 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.6.2"
     },
     {
       "id": "QF23",
@@ -512,9 +562,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "K.6.3",
+      "group": "К6.3",
       "system": "ЭОМ.ЭО",
-      "consumer": "Винный шкаф",
+      "consumer": "ПОСТИРОЧНАЯ ВИННЫЙ ШК",
       "roomNo": "6",
       "room": "Постирочная",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -522,7 +572,9 @@ window.EOM = {
       "power": "1 кВт",
       "current": "4,7 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.6.3"
     },
     {
       "id": "QF24",
@@ -530,9 +582,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "K.7.2",
+      "group": "К7.2",
       "system": "ЭОМ.ЭО",
-      "consumer": "Вытяжка",
+      "consumer": "КУХНЯ ВЫТЯЖКА",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -540,7 +592,9 @@ window.EOM = {
       "power": "0,1 кВт",
       "current": "0,5 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.7.2"
     },
     {
       "id": "QF25",
@@ -548,9 +602,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L2",
-      "group": "K.7.3",
+      "group": "К7.3",
       "system": "ЭОМ.ЭО",
-      "consumer": "ПММ",
+      "consumer": "КУХНЯ П.М.М.",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -558,7 +612,9 @@ window.EOM = {
       "power": "2 кВт",
       "current": "9,5 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.7.3"
     },
     {
       "id": "QF26",
@@ -566,9 +622,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "K.7.5",
+      "group": "К7.5",
       "system": "ЭОМ.ЭО",
-      "consumer": "СВЧ",
+      "consumer": "КУХНЯ СВЧ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -576,7 +632,9 @@ window.EOM = {
       "power": "2 кВт",
       "current": "9,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.7.5"
     },
     {
       "id": "QF27",
@@ -584,9 +642,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L1",
-      "group": "K.7.6",
+      "group": "К7.6",
       "system": "ЭОМ.ЭО",
-      "consumer": "Холодильник",
+      "consumer": "КУХНЯ ХОЛОДИЛЬНИК",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -594,7 +652,9 @@ window.EOM = {
       "power": "3 кВт",
       "current": "14,2 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.7.6"
     },
     {
       "id": "QF28",
@@ -602,9 +662,9 @@ window.EOM = {
       "rating": "C16",
       "rcd": "AC30",
       "phase": "L3",
-      "group": "K.7.7",
+      "group": "К7.7",
       "system": "ЭОМ.ЭО",
-      "consumer": "Камин",
+      "consumer": "РЕЗЕРВ",
       "roomNo": "7",
       "room": "Кухня",
       "cable": "ППГнг-(А)-HF 3х2,5",
@@ -612,35 +672,39 @@ window.EOM = {
       "power": "0,2 кВт",
       "current": "1,1 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C16A",
+      "circuit": "K.7.7"
     },
     {
       "id": "QF29",
-      "device": "S201",
-      "rating": "C16",
-      "rcd": "",
+      "device": "DS201",
+      "rating": "C20",
+      "rcd": "AC30",
       "phase": "L3",
-      "group": "K.3.2",
+      "group": "",
       "system": "ЭОМ.ЭО",
-      "consumer": "Домофон",
-      "roomNo": "1",
-      "room": "Прихожая",
+      "consumer": "С/У ВСЕ ПОДСВЕТКИ УНИТАЗОВ",
+      "roomNo": "3,5,11,8",
+      "room": "Санузел Евы, Санузел Богдана, Санузел родителей, Гостевой санузел",
       "cable": "ППГнг-(А)-HF 3х2,5",
       "length": "20 м",
       "power": "0,1 кВт",
       "current": "0,5 А",
       "mount": "Пол",
-      "tail": "20"
+      "tail": "20",
+      "protection": "2P.D-C20A",
+      "circuit": "K.3.2"
     },
     {
       "id": "QF30",
       "device": "S201",
-      "rating": "C10",
+      "rating": "C16",
       "rcd": "",
       "phase": "L3",
-      "group": "K.1.12",
+      "group": "К1.12",
       "system": "ЭОМ.ЭО",
-      "consumer": "Блок кондиционера",
+      "consumer": "БЛОК КОНДИЦИОНЕРА",
       "roomNo": "13",
       "room": "Коридор",
       "cable": "ППГнг-(А)-HF 3x1,5",
@@ -648,7 +712,9 @@ window.EOM = {
       "power": "0,12 кВт",
       "current": "0,7 А",
       "mount": "Потолок",
-      "tail": "20"
+      "tail": "20",
+      "protection": "1P-C16A",
+      "circuit": "K.1.12"
     }
   ],
   "pe": [
@@ -931,7 +997,7 @@ window.EOM = {
     },
     {
       "id": "R.2.2-5",
-      "x": 17.0,
+      "x": 17,
       "y": 61.23,
       "circuit": "R.2.2",
       "family": "household",
@@ -1749,7 +1815,7 @@ window.EOM = {
       "callout": "?",
       "name": "П/с",
       "room": "5",
-      "breaker": "QF19",
+      "breaker": "QF15",
       "placed": true
     },
     {
@@ -1827,7 +1893,7 @@ window.EOM = {
       "callout": "?",
       "name": "П/с",
       "room": "3",
-      "breaker": "QF19",
+      "breaker": "QF15",
       "placed": true
     },
     {
@@ -1905,7 +1971,7 @@ window.EOM = {
       "callout": "?",
       "name": "Умный унитаз",
       "room": "11",
-      "breaker": "QF15",
+      "breaker": "QF19",
       "placed": true
     },
     {

@@ -40,7 +40,7 @@
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "line " + (b.group.startsWith("R.") ? "household" : "power");
+    btn.className = "line " + (b.system === "ЭОМ.РС" ? "household" : "power");
     btn.dataset.id = b.id;
     if (active === b.id) btn.classList.add("is-on");
     if (roomSet.has(b.id)) btn.classList.add("is-room");
@@ -52,7 +52,7 @@
     const title = document.createElement("strong");
     title.textContent = ui.ratingText(b) + " · " + b.phase;
     const mid = document.createElement("span");
-    mid.textContent = b.group + " · " + b.system + " · " + b.consumer;
+    mid.textContent = ui.groupLabel(b) + " · " + b.system + " · " + b.consumer;
     const low = document.createElement("span");
     low.textContent =
       "п. " + b.roomNo + " · " + b.room + " · " + b.cable + " · " + b.length +
@@ -66,7 +66,7 @@
       body.appendChild(t);
     }
     btn.append(qf, body);
-    const label = b.id + ", " + ui.ratingText(b) + ", " + b.group + ", " + b.consumer;
+    const label = b.id + ", " + ui.ratingText(b) + ", " + ui.groupLabel(b) + ", " + b.consumer;
     btn.setAttribute("aria-label", label + (tech.length ? ", техника: " + tech.map((a) => a.device).join(", ") : "") + ". Показать точки на плане");
     btn.addEventListener("click", () => {
       location.href = "plan.html?breaker=" + encodeURIComponent(b.id);
@@ -80,9 +80,9 @@
       const box = document.createElement("div");
       const title = document.createElement("div");
       title.className = "mono";
-      title.textContent = EOM.rcd.id + " · " + EOM.rcd.device + " " + EOM.rcd.rating;
+      title.textContent = EOM.rcd.id + " · " + (EOM.rcd.protection || EOM.rcd.device + " " + EOM.rcd.rating);
       const sub = document.createElement("span");
-      sub.textContent = "вводное УЗО щита, отдельные розетки не подписаны";
+      sub.textContent = (EOM.rcd.group ? EOM.rcd.group + " · " : "") + (EOM.rcd.consumer || "вводное УЗО щита") + " · отдельные розетки не подписаны";
       box.append(title, sub);
       qd.appendChild(box);
       qdLi.appendChild(qd);
@@ -106,8 +106,8 @@
   // прокрутка к выбранному — теперь делает фасад щита (cabinet.js)
   void on;
 
-  if (active && !ui.breakerById(active)) {
+  if (active && active !== "QD1" && !ui.breakerById(active)) {
     note.hidden = false;
-    note.textContent = "Автомат " + active + " на однолинейной схеме не найден.";
+    note.textContent = "Автомат " + active + " в таблице адресации щита ЩР не найден.";
   }
 })();

@@ -69,7 +69,16 @@
     return family === "household" ? "бытовая" : "силовая";
   }
   function ratingText(b) {
+    if (b && b.protection) return b.protection;
     return [b.device, b.rating, b.rcd].filter(Boolean).join(" ");
+  }
+  function roomNos(roomNo) {
+    return String(roomNo || "")
+      .split(/[,\s]+/)
+      .filter(Boolean);
+  }
+  function groupLabel(b) {
+    return (b && b.group) || "группа не указана";
   }
   function roomName(n) {
     return (EOM.rooms && EOM.rooms[n]) || "";
@@ -103,6 +112,9 @@
     });
     L.appliances.forEach((a) => {
       if (a.room === n && a.breaker) s.add(a.breaker);
+    });
+    EOM.breakers.forEach((b) => {
+      if (roomNos(b.roomNo).includes(String(n))) s.add(b.id);
     });
     return [...s].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
   }
@@ -142,6 +154,8 @@
     pointsForBreaker,
     familyLabel,
     ratingText,
+    roomNos,
+    groupLabel,
     roomName,
     group,
     asuBreaker,

@@ -4,19 +4,26 @@
   const host = document.getElementById("cab-shr");
   if (!host) return;
   const NOTES = {
-    QF1: "На плане силового оборудования выноска M.3.1 читается как «Ввод ЩА», на однолинейной — «Ввод ЩР».",
-    QF2: "Лист устройства щита (1.8.1) даёт S203 С16, однолинейная схема — S203 С20.",
-    QF19: "На однолинейной одновременно «п. 3» и «Санузел Богдана».",
+    QF1: "На плане силового оборудования выноска M.3.1 читается как «Ввод ЩА»; в таблице адресации — «ВВОД Щ.Р.».",
+    QF2: "В таблице адресации QF2 указан как 3P.C16A. Лист устройства щита (1.8.1) тоже даёт S203 С16; прежняя однолинейная схема давала S203 С20.",
+    QF3: "В таблице адресации номинал записан как 2P.D-C15A — возможная опечатка, у соседних дифавтоматов стоит C16A. Потребитель — розетки гостевого с/у, п. 8; на плане группа R.1.1 также включает розетки п. 1, 5, 12 и 13.",
+    QF4: "В таблице адресации помещение 10 и потребитель «РОЗЕТКИ ГАРДЕРОБНАЯ»; на плане группа R.11.1 питает розетки п. 10 и п. 11.",
+    QF5: "В таблице адресации «РОЗЕТКИ С/У ДЕВОЧКИ», п. 3; на плане группа R.2.1 также включает розетки спальни Евы (п. 2).",
+    QF15: "Группа К3.1 в таблице указана и у QF15, и у QF19. QF15: помещения 3 и 5, унитаз + П/с.",
+    QF17: "В таблице адресации QF17 — РЕЗЕРВ. На плане силового оборудования точка K.12.1 по-прежнему подписана «Зашита от протечек».",
+    QF19: "Группа К3.1 повторяется у QF15 и QF19. QF19: помещение 11, «М. С/У УНИТАЗ + П.С».",
+    QF28: "В таблице адресации QF28 — РЕЗЕРВ. На плане силового оборудования точка K.7.7 по-прежнему подписана «Камин».",
+    QF29: "В таблице адресации у QF29 пустой номер группы. На плане точка K.3.2 по-прежнему «Домофон» в прихожей; подсветки унитазов на плане относятся к группам NO щита АСУ.",
   };
   function breaker(d) {
     const b = ui.breakerById(d.id);
     if (!b) return { title: d.label, type: "", typePending: true, pending: true, aria: d.label };
     const rt = ui.ratingText(b);
     const m = { title: b.id, type: rt, small: rt, desc: C.DESC[b.device] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
-    m.rows.push(["Фаза", b.phase], ["Группа", b.group], ["Система", b.system], ["Потребитель", b.consumer], ["Помещение", "п. " + b.roomNo + " · " + b.room]);
+    m.rows.push(["Фаза", b.phase], ["Группа", ui.groupLabel(b)], ["Система", b.system], ["Потребитель", b.consumer], ["Помещение", "п. " + b.roomNo + " · " + b.room]);
     m.rows.push(["Кабель", b.cable + " · " + b.length], ["Нагрузка", b.power + " · " + b.current]);
+    m.lines.push(`<a href="plan.html?breaker=${encodeURIComponent(b.id)}"><b>${esc(ui.groupLabel(b))}</b></a> · ${esc(b.consumer)} · п. ${esc(b.roomNo)} ${esc(b.room)}`);
     const pts = ui.pointsForBreaker(b.id);
-    m.lines.push(`<a href="plan.html?breaker=${encodeURIComponent(b.id)}"><b>${esc(b.group)}</b></a> · ${esc(b.consumer)} · п. ${esc(b.roomNo)} ${esc(b.room)}`);
     if (pts.length) {
       const by = {};
       pts.forEach((p) => {
@@ -36,9 +43,10 @@
     if (d.kind === "rcd") {
       const r = EOM.rcd;
       return {
-        title: "QD", type: r.device + " " + r.rating, small: "F204  63", desc: C.DESC.F204, rows: [["На однолинейной", r.id + " · " + r.device + " " + r.rating]],
+        title: "QD1", type: r.protection || r.device + " " + r.rating, small: r.protection || "F204", desc: C.DESC.F204,
+        rows: [["Таблица адресации", r.id + " · " + (r.protection || r.device + " " + r.rating)], ["Группа", r.group || "—"], ["Помещение", "п. " + r.roomNo + " · " + r.room], ["Потребитель", r.consumer || ""]],
         lines: [], linesNote: "вводное УЗО щита; какие линии через него идут, на листах не подписано",
-        notes: ["На листе устройства щита (1.8.1) подписан «F204 63», на однолинейной — QD1 F204 AC40/0.3."], pending: true, aria: "QD, УЗО " + r.device,
+        notes: ["На листе устройства щита (1.8.1) подписан «F204 63»; в таблице адресации — QD1 УЗО.АС40/0,3."], pending: true, aria: "QD1, УЗО " + (r.protection || r.device),
       };
     }
     return { title: d.title || "Клеммы", type: "без подписи", desc: C.DESC.tblock, lines: [], linesNote: "назначение клемм на листе не подписано", pending: true, aria: "Клеммный блок" };
@@ -55,7 +63,7 @@
     ],
     initial: () => {
       const q = ui.params();
-      if (q.breaker) return q.breaker;
+      if (q.breaker) return q.breaker === "QD1" ? "QD" : q.breaker;
       if (q.socket) { const p = ui.byId(q.socket); return p ? p.breaker : null; }
       if (q.appliance) { const a = ui.appliance(q.appliance); return a ? a.breaker : null; }
       return null;
