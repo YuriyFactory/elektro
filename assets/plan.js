@@ -574,7 +574,7 @@
     setHi(s);
     const f = focusOf(s);
     const tech = L.appliances.filter((a) => a.breaker === br.id);
-    let text = br.id + " · " + br.group + " · " + br.consumer;
+    let text = br.id + " · " + ui.groupLabel(br) + " · " + br.consumer;
     if (tech.length) text += " · техника: " + tech.map((a) => a.device).join(", ");
     if (!f.length) text += ". Точка на плане не читается.";
     else text += " · " + socketPoints(s.sockets).length + " на плане";
@@ -1023,7 +1023,7 @@
       );
       const br = ui.breakerById("QF30");
       const pwr = HV_POWER[it.id];
-      out.push(hvSec("Питание · щит ЩР", [br ? "Автомат QF30 · " + ui.ratingText(br) + " · " + br.phase + " · группа K.1.12" : "Автомат QF30 · группа K.1.12", "Кабель ППГнг-(А)-HF 3x1,5 · одна группа на все четыре блока К1.1–К1.4"]));
+      out.push(hvSec("Питание · щит ЩР", [br ? "Автомат QF30 · " + ui.ratingText(br) + " · " + br.phase + " · группа " + ui.groupLabel(br) : "Автомат QF30 · группа К1.12", "Кабель ППГнг-(А)-HF 3x1,5 · одна группа на все четыре блока К1.1–К1.4"]));
       actionBtn(acts, "Щит АСУ · Wiren Board 8", { href: "asu.html#WB8" }, true);
       actionBtn(acts, "Щит ЩР · QF30", { href: "panel.html?breaker=QF30" + (pwr ? "&socket=" + encodeURIComponent(pwr) : "") });
       if (pwr)
