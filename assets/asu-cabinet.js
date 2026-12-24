@@ -31,16 +31,29 @@
     return m;
   }
 
+  function reserveBreaker(d) {
+    return {
+      title: "Резерв",
+      type: (d.poles || 1) + "P",
+      desc: "Однополюсный автомат на фасаде между QF60 и QF63.",
+      rows: [
+        ["Полюса", String(d.poles || 1)],
+        ["Назначение", "Резерв"],
+      ],
+      lines: ["Резерв"],
+      notes: ["В проекте QF61 и QF62 пока обозначены как резерв."],
+      links: [],
+      rel: [],
+      aria: "Резерв, однополюсный автомат",
+    };
+  }
+
   function breaker(d) {
-    if (d.unread && d.id !== "SD0" && d.id !== "QF0.1") return unreadBreaker(d);
+    if (d.reserve) return reserveBreaker(d);
+    if (d.unread) return unreadBreaker(d);
     const b = ui.asuBreaker(d.id);
     if (!b) return unreadBreaker(d);
-    const m = { title: d.unread ? "Маркировка не прочитана" : b.id, type: b.type + " " + b.rating, small: b.type + " " + b.rating, desc: C.DESC[b.type] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
-    if (d.unread) {
-      m.notes.push(d.photoNote);
-      m.pending = true;
-      m.typePending = true;
-    }
+    const m = { title: b.id, type: b.type + " " + b.rating, small: b.rating, desc: C.DESC[b.type] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
     m.rows.push(["Фаза", b.id === "SD0" ? "3 фазы" : "L" + b.phase]);
     m.rows.push(["Система", b.system + (SYS[b.system] ? " (" + SYS[b.system] + ")" : "")]);
     m.rows.push(["Потребитель", b.consumer]);
@@ -64,10 +77,10 @@
       m.links.push(["Открыть щит ЩР → QF2", "panel.html#QF2"]);
     }
     if (b.note) m.notes.push(b.note);
-    if (d.photoNote && !d.unread) m.notes.push(d.photoNote);
+    if (d.photoNote) m.notes.push(d.photoNote);
     if (b.groups.length || b.feeds.length) m.links.push(["Показать на плане", "plan.html?asu=" + encodeURIComponent(b.id)]);
-    if (!d.unread) m.pending = b.groups.some((c) => (ui.group(c) || { pending: [] }).pending.length);
-    m.aria = (d.unread ? "маркировка не прочитана, в таблице " : "") + b.id + ", " + m.type + ", " + b.consumer;
+    m.pending = b.groups.some((c) => (ui.group(c) || { pending: [] }).pending.length);
+    m.aria = b.id + ", " + m.type + ", " + b.consumer;
     return m;
   }
 
@@ -105,10 +118,9 @@
       }
     }
     if (id === "WB-UPS") {
-      m.rows.push(["Питание по таблице", "QF0.1 («UPS»)"]);
+      m.rows.push(["Питание", "QF0.1 (в таблице — «UPS»)"]);
       m.rel = ["QF0.1"];
       m.linesNote = "к линиям квартиры не подключается";
-      m.notes.push("Маркировка соседнего однополюсного автомата на фото не прочитана, связь с QF0.1 взята из таблицы.");
     }
     if (id === "WB8") m.linesNote = "к линиям квартиры не подключается: управляет модулями щита";
     if (/^MCM/.test(id)) {
@@ -153,7 +165,7 @@
   }
 
   const sysOf = (r) => {
-    const b = r.d.kind === "brk" && !r.d.unread && ui.asuBreaker(r.d.id);
+    const b = r.d.kind === "brk" && ui.asuBreaker(r.d.id);
     return b ? b.system : "";
   };
   Cabinet.mount(host, CAB, {
