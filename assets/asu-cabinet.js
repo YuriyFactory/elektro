@@ -6,27 +6,41 @@
   if (!host) return;
   const spec = CAB.spec || [];
   const roomTxt = (n) => (n ? "п. " + n + " · " + ui.roomName(n) : "");
-  const modDevs = (mid) => (mid === "DALI" ? ["DL1#1", "DL1#2"] : /^Di\d$/.test(mid) ? [mid] : []);
+  const modDevs = (mid) => (mid === "DALI" ? ["DL1"] : /^Di\d$/.test(mid) ? [mid] : []);
   const glink = (code) => {
     const g = ui.group(code);
     if (!g) return esc(code);
     return `<a href="plan.html?group=${encodeURIComponent(code)}"><b>${esc(code)}</b></a> · ${esc(g.kindLabel.replace(/\s*\(.*\)$/, ""))} · ${esc(roomTxt(g.room))} · ${esc(g.qtyText)}${g.pending.length ? " " + PEND : ""}`;
   };
-  const specFor = (id) => {
-    const n = parseFloat(id.replace(/^[A-Za-z]+/, ""));
-    if (/^RL/.test(id)) return n <= 14 ? spec[2] : spec[3];
-    if (/^SW/.test(id)) return n < 23 ? spec[4] : spec[5];
-    if (id === "OT15") return spec[5];
-    if (id === "Bi27") return spec[1];
-    if (/^(HDR|WB-UPS|WB8)/.test(id)) return spec[0];
-    return null;
-  };
   const SYS = { "АСУ.ОС": "освещение", "АСУ.Шторы": "шторы", "АСУ.Отопления": "отопление" };
 
+  function unreadBreaker(d) {
+    const m = {
+      title: "Маркировка не прочитана",
+      type: (d.poles || 1) + "P",
+      desc: "Автомат на фактическом фасаде. Надпись на корпусе по фото не подтверждена, поэтому обозначение из таблицы сюда не подставлено.",
+      rows: [["Полюса", String(d.poles || 1)]],
+      lines: [],
+      notes: [d.photoNote || "Маркировка на фото не читается."],
+      links: [],
+      rel: [],
+      pending: true,
+      typePending: true,
+      aria: "автомат, маркировка не прочитана",
+    };
+    return m;
+  }
+
   function breaker(d) {
+    if (d.unread && d.id !== "SD0" && d.id !== "QF0.1") return unreadBreaker(d);
     const b = ui.asuBreaker(d.id);
-    if (!b) return { title: d.label, type: "", typePending: true, pending: true, aria: d.label };
-    const m = { title: b.id, type: b.type + " " + b.rating, small: b.type + " " + b.rating, desc: C.DESC[b.type] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
+    if (!b) return unreadBreaker(d);
+    const m = { title: d.unread ? "Маркировка не прочитана" : b.id, type: b.type + " " + b.rating, small: b.type + " " + b.rating, desc: C.DESC[b.type] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
+    if (d.unread) {
+      m.notes.push(d.photoNote);
+      m.pending = true;
+      m.typePending = true;
+    }
     m.rows.push(["Фаза", b.id === "SD0" ? "3 фазы" : "L" + b.phase]);
     m.rows.push(["Система", b.system + (SYS[b.system] ? " (" + SYS[b.system] + ")" : "")]);
     m.rows.push(["Потребитель", b.consumer]);
@@ -50,24 +64,24 @@
       m.links.push(["Открыть щит ЩР → QF2", "panel.html#QF2"]);
     }
     if (b.note) m.notes.push(b.note);
+    if (d.photoNote && !d.unread) m.notes.push(d.photoNote);
     if (b.groups.length || b.feeds.length) m.links.push(["Показать на плане", "plan.html?asu=" + encodeURIComponent(b.id)]);
-    m.pending = b.groups.some((c) => (ui.group(c) || { pending: [] }).pending.length);
-    m.aria = b.id + ", " + m.type + ", " + b.consumer;
+    if (!d.unread) m.pending = b.groups.some((c) => (ui.group(c) || { pending: [] }).pending.length);
+    m.aria = (d.unread ? "маркировка не прочитана, в таблице " : "") + b.id + ", " + m.type + ", " + b.consumer;
     return m;
   }
 
   function module(d) {
     const id = d.id, t = d.type;
-    const m = { title: d.label || t, type: t, desc: C.DESC[t] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
-    const sp = specFor(id);
-    if (sp) m.rows.push(["По спецификации", sp]);
-    if (d.typeNote) {
-      m.notes.push("Модель: " + d.typeNote + ".");
+    const m = { title: d.label && d.label !== "?" ? d.label : t === "?" ? "Модуль без читаемой надписи" : t, type: t, desc: C.DESC[t] || "", rows: [], lines: [], notes: [], links: [], rel: [] };
+    if (d.photoNote) m.notes.push(d.photoNote);
+    if (d.unread) {
+      m.pending = true;
       m.typePending = true;
     }
     let mod = null;
     if (/^Di\d$/.test(id)) mod = A.modules.find((x) => x.id === id);
-    if (/^DL1/.test(id)) mod = A.modules.find((x) => x.id === "DALI");
+    if (id === "DL1") mod = A.modules.find((x) => x.id === "DALI");
     if (mod) {
       const gs = L.groups.filter((g) => g.asu.moduleId === mod.id);
       const sup = [...new Set(gs.map((g) => g.asu.supply).filter(Boolean))];
@@ -83,43 +97,63 @@
       const all = mod.channels.flatMap((c) => c.groups);
       if (all.length) m.links.push(["Показать на плане", "plan.html?groups=" + encodeURIComponent(all.join(",")) + "&label=" + encodeURIComponent((d.label || id) + " · " + t)]);
       if (mod.basis) m.notes.push(mod.basis + ".");
-      if (/^DL1/.test(id)) {
-        m.rel.push(id === "DL1#1" ? "DL1#2" : "DL1#1");
-        m.notes.push("На фасаде два шлюза с обозначением DL1. В данных сайта каналы DALI 1 и DALI 2 не привязаны к конкретному корпусу — какой шлюз ведёт какой канал, уточняется.");
-        m.notes.push("В данных: " + mod.name + ", " + mod.sub + ".");
-        m.pending = true;
+      if (id === "DL1") {
+        m.notes.push("В данных сайта: " + mod.name + ", " + mod.sub + ".");
+        m.notes.push("На фото один шлюз. Каналы DALI 1 и DALI 2 из данных относятся к этому модулю.");
+      } else {
+        m.notes.push("Обозначение " + id + " в данных сайта совпадает с адресом модуля на фото.");
       }
     }
-    if (/^DLPW/.test(id)) {
-      m.rows.push(["По спецификации", CAB.daliSpec]);
-      m.desc = "На фасаде подписан как DALI-GW2. Назначение и подключённые линии в данных сайта не указаны.";
-      m.pending = true;
-    }
     if (id === "WB-UPS") {
-      m.rows.push(["Питание", "QF0.1 (в таблице — «UPS»)"]);
+      m.rows.push(["Питание по таблице", "QF0.1 («UPS»)"]);
       m.rel = ["QF0.1"];
       m.linesNote = "к линиям квартиры не подключается";
+      m.notes.push("Маркировка соседнего однополюсного автомата на фото не прочитана, связь с QF0.1 взята из таблицы.");
     }
     if (id === "WB8") m.linesNote = "к линиям квартиры не подключается: управляет модулями щита";
-    if (/^HDR15-24/.test(id)) m.notes.push("По однолинейной схеме QF1 питает шлюз DALI через блок HDR15-24. На фасаде два HDR15-24 — какой из них этот, уточняется.");
-    if (/^HDR15-12/.test(id)) m.notes.push("По схеме QF62 питает блок HDR15-12 для WB-MWAC. На фасаде два HDR15-12 — какой из них этот, уточняется.");
-    if (d.kind === "kontaktor") {
-      m.title = "ESB20-11N";
-      m.type = "ABB ESB20-11N · " + d.id.replace("ESB#", "№ ") + " из 6";
-      m.desc = C.DESC["ESB20-11N"];
+    if (/^MCM/.test(id)) {
+      m.rows.push(["По фото", spec[4]]);
+      m.linesNote = "каналы выключателей в данных сайта к адресам MCM8 не разложены";
+      m.notes.push("В прежнем фасаде было 8 модулей SW19.1–SW22.2. На фото модулей WB-MCM8 больше, и адреса другие — сопоставить их с SW19–SW22 по фото нельзя.");
+    }
+    if (/^MR6LV/.test(id)) {
+      m.rows.push(["По фото", spec[2]]);
+      m.linesNote = "линии штор и входов в данных сайта к этим адресам не привязаны";
+      m.notes.push("В прежнем фасаде реле были подписаны RL9–RL14. На фото адреса 9–14 есть, но это адреса модулей, а не подтверждение старых обозначений RL.");
+    }
+    if (/^MRWL3/.test(id)) {
+      m.rows.push(["По фото", spec[3]]);
+      m.linesNote = "каналы отопления в данных сайта к адресам 15–17 не привязаны";
+    }
+    if (/^MR6C/.test(id)) {
+      m.rows.push(["По фото", spec[5]]);
+      m.linesNote = "каналы реле в данных сайта к этим корпусам не привязаны";
+      const rl = A.modules.find((x) => x.id === "RL26");
+      if (rl) m.notes.push("В данных освещения есть модуль " + rl.name + " (" + rl.sub + "). Какой из четырёх WB-MR6C на фото ему соответствует, по адресам не видно.");
+    }
+    if (/^MAO4|^MAI6/.test(id)) {
+      m.linesNote = "в данных освещения этот модуль не описан";
+      m.pending = true;
     }
     if (d.kind === "term" || d.kind === "tblock") {
       m.title = d.title || "Клеммы";
-      m.type = d.kind === "term" ? "подпись на фасаде: " + [d.label, d.label2].filter(Boolean).join(", ") + (d.mark ? " · «" + d.mark + "»" : "") : "без подписи";
+      m.type = "подписи на фото не читаются";
       m.desc = C.DESC[d.kind];
+      m.pending = true;
     }
-    if (!m.lines.length && !m.linesNote) m.pending = true;
-    m.aria = (d.label || m.title) + ", " + (t || m.type);
+    if (d.kind === "rail") {
+      m.title = d.title || "Перфорированная рейка";
+      m.type = "рейка";
+      m.desc = C.DESC.rail;
+      m.linesNote = "к линиям квартиры не относится";
+    }
+    if (!m.lines.length && !m.linesNote && !d.unread) m.pending = true;
+    m.aria = (d.label && d.label !== "?" ? d.label : m.title) + ", " + (t || m.type);
     return m;
   }
 
   const sysOf = (r) => {
-    const b = r.d.kind === "brk" && ui.asuBreaker(r.d.id);
+    const b = r.d.kind === "brk" && !r.d.unread && ui.asuBreaker(r.d.id);
     return b ? b.system : "";
   };
   Cabinet.mount(host, CAB, {
@@ -128,7 +162,7 @@
       { label: "Автоматы: освещение", color: "#d23a2c", match: (r) => sysOf(r) === "АСУ.ОС" },
       { label: "Автоматы: шторы", color: "#e0791a", match: (r) => sysOf(r) === "АСУ.Шторы" },
       { label: "Автоматы: отопление", color: "#b0216b", match: (r) => sysOf(r) === "АСУ.Отопления" },
-      { label: "Реле и контакторы", color: "#5b5b5b", match: (r) => r.d.cat === "relay" },
+      { label: "Реле", color: "#5b5b5b", match: (r) => r.d.cat === "relay" },
       { label: "Диммеры", color: "#7b3fb0", match: (r) => r.d.cat === "dim" },
       { label: "DALI", color: "#b98100", match: (r) => r.d.cat === "dali" },
       { label: "Блоки питания", color: "#2563c9", match: (r) => r.d.cat === "psu" },

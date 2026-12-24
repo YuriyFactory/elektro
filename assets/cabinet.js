@@ -13,7 +13,16 @@
     SD203: "Выключатель нагрузки ABB, 3 полюса — вводной рубильник щита (отключает весь щит, не защищает от КЗ).",
     F204: "УЗО ABB, 4 полюса (3 фазы + N): отключает при утечке тока.",
     "WB-MDM3": "Диммер Wiren Board, 3 канала: плавно регулирует яркость светильников 230 В.",
+    "WB-MDALI3": "Шлюз Wiren Board WB-MDALI3: 3 канала DALI-2.",
+    "WB-MAO4": "Модуль Wiren Board WB-MAO4: 4 аналоговых выхода.",
+    "WB-MAI6": "Модуль Wiren Board WB-MAI6: аналоговые входы.",
+    "WB-MR6C v.2": "Релейный модуль Wiren Board, 6 каналов.",
+    "WB-UPS v.3": "Модуль бесперебойного питания контроллера Wiren Board.",
+    "Mean Well": "Блок питания Mean Well на DIN-рейку. Точная модель на фото не читается.",
+    "?": "Надпись на корпусе по фото не читается, модель не определена.",
     "WB-MR6LV/I": "Релейный модуль Wiren Board, 6 каналов, с дискретными входами.",
+    "WB-MR6LV/S": "Релейный модуль Wiren Board WB-MR6LV/S, 6 каналов.",
+    rail: "Металлическая перфорированная рейка в конце ряда.",
     "WB-MRWL3": "Релейный модуль Wiren Board, 3 канала, мощные реле.",
     "WB-MR6C": "Релейный модуль Wiren Board, 6 каналов.",
     "WB-MCM8": "Модуль Wiren Board: 8 дискретных входов / счётчиков импульсов — сюда подключаются выключатели.",
@@ -85,6 +94,11 @@
       }
       return;
     }
+    if (k === "rail") {
+      const cx = x + w / 2;
+      for (let yy = y + 7; yy < y + h - 5; yy += 7) el("circle", { cx, cy: yy, r: 2.1, class: "c-tdot" }, g);
+      return;
+    }
     const stripeY = y + h * 0.235, stripeH = Math.max(4, h * 0.075);
     if (k === "brk" || k === "rcd" || k === "kontaktor") {
       const n = (d.poles || 1) + (d.n ? 1 : 0);
@@ -144,7 +158,8 @@
     if (d.toplabel) txt(g, x, y - 7, d.toplabel, "c-lt", { "text-anchor": "middle" });
     if (d.label) {
       txt(g, x, y - 20, d.label, "c-lh", { "text-anchor": "middle" });
-      txt(g, x, y - 7, d.type, "c-lt", { "text-anchor": "middle" });
+      // имя модели 7.6px шире оценки 4.4px/знак и на узком модуле налезает на соседей; на корпусе оно уже есть
+      if (d.type && d.type.length * 5.4 <= w - 4) txt(g, x, y - 7, d.type, "c-lt", { "text-anchor": "middle" });
     }
   }
 
