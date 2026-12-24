@@ -835,3 +835,6 @@ a.ext { display: inline-flex; min-height: 40px; align-items: center; color: var(
 ul.parts { margin: 4px 0 8px; padding-left: 18px; font-size: 13.5px; line-height: 1.4; }
 ul.parts li { margin: 2px 0; }
 .tp.toto::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: rgba(255,255,255,0.82); z-index: -1; }
+
+.sheet img.bg-photo { object-fit: contain; background: #f4f2ec; }
+.sheet.view-photo .rooms span { background: rgba(255,255,255,0.82); color: #6d6860; }
