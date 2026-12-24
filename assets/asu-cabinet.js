@@ -31,25 +31,7 @@
     return m;
   }
 
-  function reserveBreaker(d) {
-    return {
-      title: "Резерв",
-      type: (d.poles || 1) + "P",
-      desc: "Однополюсный автомат на фасаде между QF60 и QF63.",
-      rows: [
-        ["Полюса", String(d.poles || 1)],
-        ["Назначение", "Резерв"],
-      ],
-      lines: ["Резерв"],
-      notes: ["В проекте QF61 и QF62 пока обозначены как резерв."],
-      links: [],
-      rel: [],
-      aria: "Резерв, однополюсный автомат",
-    };
-  }
-
   function breaker(d) {
-    if (d.reserve) return reserveBreaker(d);
     if (d.unread) return unreadBreaker(d);
     const b = ui.asuBreaker(d.id);
     if (!b) return unreadBreaker(d);
