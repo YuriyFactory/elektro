@@ -23,8 +23,12 @@
   let zoom = 1;
   let family = "all";
   let caps = false;
-  const layers = { sockets: true, lights: true, tech: true, vent: false, ac: false };
   const query = ui.params();
+  const _hq0 = new URLSearchParams(location.search);
+  const hasDeepLink = !!(query.socket || query.breaker || query.asu || query.group || query.groups || query.appliance || query.room || _hq0.get("hvac") || _hq0.get("ac") || _hq0.get("layers"));
+  const layers = hasDeepLink
+    ? { sockets: true, lights: true, tech: true, vent: false, ac: false }
+    : { sockets: false, lights: false, tech: false, vent: false, ac: false };
   const isNarrow = () => viewport.clientWidth < 800;
 
   /* ---------- geometry ---------- */
@@ -938,13 +942,11 @@
   /* ---------- underlay: 3D plan with cut-plane per layer / CAD drawing ---------- */
   const viewBtns = document.querySelectorAll("#viewmode [data-view]");
   const cutHint = $("cut-hint");
-  let planView = "3d";
-  try {
-    planView = localStorage.getItem("eom.planview") === "cad" ? "cad" : "3d";
-  } catch (e) {}
+  let planView = hasDeepLink ? "3d" : "photo";
   const qv = new URLSearchParams(location.search).get("view");
-  if (qv === "cad" || qv === "3d") planView = qv;
+  if (qv === "cad" || qv === "3d" || qv === "photo") planView = qv;
   function cutKind() {
+    if (planView === "photo") return "photo";
     if (planView === "cad") return "cad";
     if (layers.sockets && !layers.lights && !layers.vent && !layers.ac) return "low";
     if (!layers.sockets && (layers.lights || layers.vent || layers.ac)) return "ceiling";
@@ -954,10 +956,11 @@
     const kind = cutKind();
     sheet.querySelectorAll("img.bg").forEach((im) => im.classList.toggle("on", im.dataset.bg === kind));
     sheet.classList.toggle("view-3d", planView === "3d");
+    sheet.classList.toggle("view-photo", planView === "photo");
     sheet.classList.toggle("cut-ceiling", kind === "ceiling");
     viewBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === planView ? "true" : "false"));
     if (cutHint) {
-      const t = kind === "low" ? "Разрез: уровень розеток (75 мм)" : kind === "ceiling" ? "Разрез: потолочный план" : "";
+      const t = kind === "photo" ? "3D-вид сверху по фото отделки" : kind === "low" ? "Разрез: уровень розеток (75 мм)" : kind === "ceiling" ? "Разрез: потолочный план" : "";
       cutHint.textContent = t;
       cutHint.hidden = !t;
     }
@@ -1105,7 +1108,12 @@
   }
 
   /* ---------- boot ---------- */
-  sheet.classList.add("hide-vent", "hide-ac");
+  Object.keys(layers).forEach((k) => {
+    sheet.classList.toggle("hide-" + k, !layers[k]);
+    const btn = document.querySelector('#layers [data-layer="' + k + '"]');
+    if (btn) btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
+  });
+  $("families").style.visibility = layers.sockets ? "" : "hidden";
   updateUnderlay();
   renderHvac();
   renderRooms();
