@@ -68,6 +68,24 @@
     t.textContent = s;
     return t;
   }
+  function fitWidth(t, maxW, charW) {
+    const s = t.textContent || "";
+    if (s.length * charW > maxW) {
+      t.setAttribute("textLength", Math.max(4, maxW));
+      t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+    }
+    return t;
+  }
+  function fitTiny(g, x, w, y, s) {
+    const maxW = Math.max(4, w - 2);
+    const t = txt(g, x + w / 2, y, s, "c-tiny", { "text-anchor": "middle" });
+    return fitWidth(t, maxW, 2.05);
+  }
+  function fitLabel(g, x, w, y, s) {
+    const maxW = Math.max(4, w - 2);
+    const t = txt(g, x + w / 2, y, s, "c-ylab", { "text-anchor": "middle" });
+    return fitWidth(t, maxW, 2.45);
+  }
 
   function drawDevice(g, d, y, h, cab) {
     const x = d.x0, w = d.x1 - d.x0;
@@ -113,7 +131,7 @@
         screws(g, x, x + w, y + h - band / 2, n, r);
       }
       el("rect", { x, y: stripeY, width: w, height: stripeH, class: "c-red" }, g);
-      if (d.small) txt(g, x + 1.5, stripeY + stripeH - 1.2, d.small, "c-tiny");
+      if (d.small) fitTiny(g, x, w, stripeY + stripeH - 1.2, d.small);
       if (k !== "kontaktor") el("rect", { x: x + 2, y: stripeY + stripeH + 2, width: Math.min(9, w * 0.4), height: 3.6, class: "c-black" }, g);
       if (k === "brk") {
         const hy = y + h * 0.5, hh = h * 0.16;
@@ -127,9 +145,10 @@
         el("rect", { x: bx + 2, y: by + h * 0.12, width: 13, height: h * 0.065, class: "c-blue" }, g);
       }
       if (k === "kontaktor") el("circle", { cx: x + w / 2, cy: y + h * 0.62, r: 1.3, class: "c-ksq" }, g);
-      const lw = Math.min(w - 3, Math.max(12, d.label.length * 3.4 + 4));
+      const lab = k === "kontaktor" ? "ESB20" : d.label;
+      const lw = Math.min(w - 3, Math.max(12, String(lab || "").length * 3.4 + 4));
       el("rect", { x: x + (w - lw) / 2, y: y + h * 0.71, width: lw, height: h * 0.075, rx: 2.5, class: "c-yellow" }, g);
-      txt(g, x + w / 2, y + h * 0.71 + h * 0.075 - 1.3, k === "kontaktor" ? "ESB20" : d.label, "c-ylab", { "text-anchor": "middle" });
+      fitLabel(g, x, w, y + h * 0.71 + h * 0.075 - 1.3, lab);
       return;
     }
     // модули WB / DALI / блоки питания / контроллер
