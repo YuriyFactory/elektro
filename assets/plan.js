@@ -16,7 +16,10 @@
   const card = $("card");
   const cardBody = $("card-body");
   const BASE = 1500;
-  const ASPECT = 880 / 1100;
+  const PLAN_ASPECT = 880 / 1100;
+  function sheetAspect() {
+    return sheet.classList.contains("view-photo") ? 1 : PLAN_ASPECT;
+  }
   const MARGIN = 16;
   const ZMIN = 0.42;
   const ZMAX = 3.2;
@@ -50,7 +53,7 @@
   function applySize() {
     const w = sheetWidth();
     sheet.style.width = w + "px";
-    sheet.style.height = w * ASPECT + "px";
+    sheet.style.height = w * sheetAspect() + "px";
     sheet.style.setProperty("--sheet-w", w + "px");
     sheet.style.setProperty("--lp", Math.max(11, Math.min(26, 12.5 * zoom)) + "px");
     sheet.style.setProperty("--sp", Math.max(28, Math.min(44, 26 * zoom)) + "px");
@@ -88,11 +91,11 @@
     const availH = Math.max(160, vp.height - hudH - bottom);
     const right = card.classList.contains("show") && !isNarrow() ? 424 : 0;
     const zoomW = (vp.width - 32 - right) / (fracW * BASE);
-    const zoomH = availH / (fracH * BASE * ASPECT);
+    const zoomH = availH / (fracH * BASE * sheetAspect());
     zoom = Math.min(ZMAX, Math.max(isNarrow() ? 1.1 : 0.6, Math.min(zoomW, zoomH)));
     applySize();
     const w = sheetWidth();
-    const h = w * ASPECT;
+    const h = w * sheetAspect();
     applyMargins();
     let cy = ((minY + maxY) / 2 / 100) * h + offY();
     const need = hudH + availH / 2 - cy;
@@ -119,11 +122,13 @@
     const vp = viewport.getBoundingClientRect();
     const top = offY();
     const fitW = (vp.width - 32) / BASE;
-    const fitH = (vp.height - top - 76) / (BASE * ASPECT);
-    zoom = isNarrow() ? Math.max(fitW, 0.9) : Math.max(ZMIN, Math.min(fitW, fitH));
+    const fitH = (vp.height - top - 76) / (BASE * sheetAspect());
+    const photo = sheet.classList.contains("view-photo");
+    const fitZoom = Math.min(fitW, fitH);
+    zoom = photo ? Math.max(0.18, fitZoom) : !isNarrow() ? Math.max(ZMIN, fitZoom) : Math.max(fitW, 0.9);
     applySize();
     const w = sheetWidth();
-    viewport.scrollLeft = isNarrow() ? Math.max(0, offX() + w * 0.38 - vp.width / 2) : 0;
+    viewport.scrollLeft = !photo && isNarrow() ? Math.max(0, offX() + w * 0.38 - vp.width / 2) : Math.max(0, offX() + w / 2 - vp.width / 2);
     viewport.scrollTop = 0;
   }
 
@@ -132,7 +137,7 @@
     const vp = viewport.getBoundingClientRect();
     const w = sheetWidth();
     const px = offX() + (x / 100) * w - viewport.scrollLeft;
-    const py = offY() + (y / 100) * w * ASPECT - viewport.scrollTop;
+    const py = offY() + (y / 100) * w * sheetAspect() - viewport.scrollTop;
     const top = document.querySelector(".hud").offsetHeight + 24;
     const narrow = isNarrow();
     const bottom = vp.height - (card.classList.contains("show") && narrow ? card.offsetHeight + 24 : 80);
@@ -753,6 +758,19 @@
   document.querySelectorAll("#layers [data-layer]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.layer;
+      if (planView === "photo") {
+        planView = "3d";
+        layers[k] = true;
+        btn.setAttribute("aria-pressed", "true");
+        sheet.classList.remove("hide-" + k);
+        $("families").style.visibility = layers.sockets ? "" : "hidden";
+        if (k === "vent" || k === "ac") renderHvLegend();
+        updateUnderlay();
+        applyMargins();
+        applySize();
+        fit();
+        return;
+      }
       layers[k] = !layers[k];
       btn.setAttribute("aria-pressed", layers[k] ? "true" : "false");
       sheet.classList.toggle("hide-" + k, !layers[k]);
@@ -960,7 +978,7 @@
     sheet.classList.toggle("cut-ceiling", kind === "ceiling");
     viewBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === planView ? "true" : "false"));
     if (cutHint) {
-      const t = kind === "photo" ? "3D-вид сверху по фото отделки" : kind === "low" ? "Разрез: уровень розеток (75 мм)" : kind === "ceiling" ? "Разрез: потолочный план" : "";
+      const t = kind === "photo" ? "Перспективный 3D-вид" : kind === "low" ? "Разрез: уровень розеток (75 мм)" : kind === "ceiling" ? "Разрез: потолочный план" : "";
       cutHint.textContent = t;
       cutHint.hidden = !t;
     }
@@ -972,6 +990,9 @@
         localStorage.setItem("eom.planview", planView);
       } catch (e) {}
       updateUnderlay();
+      applyMargins();
+      applySize();
+      fit();
     })
   );
   function hvSelect(id) {
